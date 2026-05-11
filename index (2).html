@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABB CRM · Cartera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--s1:#0d1018;--s2:#12151f;--s3:#181c2a;--s4:#1e2235;--s5:#242840;
+  --b1:#1a1f30;--b2:#252b42;--b3:#323a58;--b4:#424d70;
+  --tx:#e2e6f3;--tx2:#8c95b0;--tx3:#454e6a;--tx4:#2a3050;
+  --ac:#6272f5;--ac2:#00d4aa;--ac3:#f5a930;--ac4:#f55252;--ac5:#a78bfa;
+  --gac:#6272f520;--gac2:#00d4aa18;--gac3:#f5a93018;--gac4:#f5525218;
+  --font:'Outfit',sans-serif;--mono:'DM Mono',monospace;
+  --r:8px;--rl:14px;--rxl:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:14px;line-height:1.5;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;z-index:50;overflow-y:auto}
+.logo{padding:1.5rem 1.25rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--b1)}
+.logo-mark{width:28px;height:28px;border-radius:7px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)}
+.logo-text{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.nav-group{padding:1rem 0.75rem 0.25rem;font-size:10px;font-family:var(--mono);letter-spacing:0.12em;color:var(--tx4);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:0.55rem 0.85rem;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;color:var(--tx2);transition:all 0.15s;margin:1px 0.5rem;border:1px solid transparent;text-decoration:none}
+.nav-item i{font-size:16px;flex-shrink:0}
+.nav-item:hover{background:var(--s3);color:var(--tx)}
+.nav-item.active{background:var(--gac);color:var(--ac);border-color:var(--ac)25}
+.nav-badge{margin-left:auto;font-size:10px;font-family:var(--mono);background:var(--gac4);color:var(--ac4);padding:1px 7px;border-radius:99px;border:1px solid var(--ac4)30}
+.nav-footer{margin-top:auto;padding:1rem;border-top:1px solid var(--b1)}
+.nav-user{font-size:12px;color:var(--tx3);font-family:var(--mono)}
+.nav-user strong{color:var(--tx2);display:block;font-size:13px;font-family:var(--font);font-weight:500}
+.main{margin-left:230px;padding:2rem 2.5rem;min-height:100vh;max-width:1300px}
+.page{display:none;animation:fadeUp 0.25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem}
+.page-title{font-size:26px;font-weight:700;letter-spacing:-0.5px;line-height:1.1}
+.page-sub{font-size:12px;color:var(--tx3);margin-top:4px;font-family:var(--mono)}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;border:1px solid var(--b2)}
+.btn-primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn-primary:hover{background:#5060e0}
+.btn-ghost{background:transparent;color:var(--tx2)}
+.btn-ghost:hover{background:var(--s3);color:var(--tx)}
+.btn i{font-size:15px}
+.score-hero{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rxl);padding:2rem;margin-bottom:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:2rem;align-items:center;position:relative;overflow:hidden}
+.score-hero::after{content:'';position:absolute;right:0;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,var(--gac));pointer-events:none}
+.sh-label{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;color:var(--tx3);text-transform:uppercase;margin-bottom:6px}
+.sh-val{font-size:36px;font-weight:700;letter-spacing:-1px;font-family:var(--mono);line-height:1}
+.sh-tag{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px}
+.sh-sub{font-size:12px;color:var(--tx2);margin-top:8px;line-height:1.6}
+.sh-divider{width:1px;background:var(--b1);align-self:stretch}
+.ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0;z-index:1}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+.ring-val{font-size:24px;font-weight:700;font-family:var(--mono)}
+.ring-sub2{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.pillar{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:1.1rem;position:relative;overflow:hidden}
+.pillar::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.pillar.p-ac::before{background:var(--ac)}.pillar.p-green::before{background:var(--ac2)}.pillar.p-amber::before{background:var(--ac3)}.pillar.p-blue::before{background:#4fa8e8}
+.pillar-label{font-size:10px;font-family:var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px}
+.pillar-val{font-size:32px;font-weight:700;font-family:var(--mono);line-height:1;margin-bottom:8px}
+.pillar-bar-bg{height:3px;background:var(--s5);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.pillar-bar{height:3px;border-radius:99px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.pillar-status{font-size:11px;color:var(--tx2)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:1.1rem;display:flex;align-items:center;gap:14px}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-icon.ic-ac{background:var(--gac);color:var(--ac)}.stat-icon.ic-green{background:var(--gac2);color:var(--ac2)}.stat-icon.ic-amber{background:var(--gac3);color:var(--ac3)}
+.stat-label{font-size:11px;color:var(--tx3);font-family:var(--mono);margin-bottom:3px}
+.stat-val{font-size:24px;font-weight:700;font-family:var(--mono)}
+.stat-sub{font-size:11px;color:var(--tx2);margin-top:1px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:1.75rem 0 0.85rem}
+.sec-title{font-size:11px;font-family:var(--mono);letter-spacing:0.12em;color:var(--tx3);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--tx3)}
+.alert-item{background:var(--s2);border:1px solid var(--ac4)20;border-left:2px solid var(--ac4);border-radius:var(--rl);padding:0.85rem 1rem;display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;margin-bottom:6px;cursor:pointer;transition:all 0.15s}
+.alert-item:hover{background:var(--s3);border-color:var(--ac4)40}
+.activity-feed{display:flex;flex-direction:column;gap:0}
+.act-item{display:flex;gap:14px;padding:0.7rem 0;border-bottom:1px solid var(--b1)}
+.act-item:last-child{border-bottom:none}
+.act-dot-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:4px}
+.act-dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--s2);flex-shrink:0}
+.act-line{width:1px;background:var(--b1);flex:1;margin-top:4px;min-height:20px}
+.act-content{flex:1;min-width:0}
+.act-header{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;flex-wrap:wrap}
+.act-company{font-size:12px;font-weight:600}
+.act-contact{font-size:11px;color:var(--tx3)}
+.act-date{font-size:10px;font-family:var(--mono);color:var(--tx4);margin-left:auto}
+.act-text{font-size:12px;color:var(--tx2);line-height:1.5}
+.act-type-pill{font-size:9px;font-family:var(--mono);padding:1px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:0.06em}
+.emp-list{display:flex;flex-direction:column;gap:8px}
+.emp-row{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:1rem 1.25rem;cursor:pointer;display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:14px;transition:all 0.15s;position:relative;overflow:hidden}
+.emp-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.emp-row.cls-A::before{background:var(--ac)}.emp-row.cls-B::before{background:var(--ac2)}.emp-row.cls-C::before{background:var(--b3)}
+.emp-row:hover{background:var(--s3);border-color:var(--b2)}
+.emp-row.alert-emp{border-color:var(--ac4)25}.emp-row.alert-emp::before{background:var(--ac4)}.emp-row.alert-emp:hover{border-color:var(--ac4)50}
+.av{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--mono);flex-shrink:0;letter-spacing:0.5px}
+.av-A{background:var(--gac);color:var(--ac);border:1px solid var(--ac)25}.av-B{background:var(--gac2);color:var(--ac2);border:1px solid var(--ac2)25}.av-C{background:var(--s4);color:var(--tx2);border:1px solid var(--b2)}.av-red{background:var(--gac4);color:var(--ac4);border:1px solid var(--ac4)25}
+.emp-name{font-size:15px;font-weight:600;letter-spacing:-0.2px;margin-bottom:4px}
+.emp-meta{font-size:11px;color:var(--tx2);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-family:var(--mono)}
+.emp-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.clase-tag{font-size:10px;font-family:var(--mono);padding:2px 9px;border-radius:99px;font-weight:500}
+.ct-A{background:var(--gac);color:var(--ac);border:1px solid var(--ac)25}.ct-B{background:var(--gac2);color:var(--ac2);border:1px solid var(--ac2)25}.ct-C{background:var(--s4);color:var(--tx2);border:1px solid var(--b2)}
+.sent-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.sd-3{background:var(--ac2)}.sd-2{background:var(--ac2)}.sd-1{background:var(--ac3)}.sd-0{background:var(--ac4)}
+.alerta-tag{font-size:10px;color:var(--ac4);display:flex;align-items:center;gap:4px;font-family:var(--mono)}
+.pipeline-wrap{margin-top:5px}
+.pipeline-bg{height:3px;background:var(--s5);border-radius:99px;overflow:hidden;width:120px}
+.pipeline-fill{height:3px;border-radius:99px;transition:width 0.6s}
+.toolbar{display:flex;gap:8px;margin-bottom:1.25rem;align-items:center}
+.toolbar input{flex:1;background:var(--s2);border:1px solid var(--b2);color:var(--tx);font-family:var(--font);font-size:13px;padding:8px 14px;border-radius:var(--r);outline:none;transition:border-color 0.15s}
+.toolbar input::placeholder{color:var(--tx4)}
+.toolbar input:focus{border-color:var(--b3)}
+.toolbar select{background:var(--s2);border:1px solid var(--b2);color:var(--tx);font-family:var(--mono);font-size:12px;padding:8px 12px;border-radius:var(--r);cursor:pointer;outline:none}
+.ov-bg{display:none;position:fixed;inset:0;background:rgba(4,6,12,0.88);z-index:200;align-items:flex-start;justify-content:center;padding:32px 20px;overflow-y:auto;backdrop-filter:blur(4px)}
+.ov-bg.open{display:flex}
+.ov-box{background:var(--s2);border:1px solid var(--b2);border-radius:var(--rxl);width:100%;max-width:720px;padding:2rem;animation:fadeUp 0.2s ease;position:relative}
+.ov-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
+.ov-title{font-size:20px;font-weight:700;letter-spacing:-0.4px}
+.ov-sub{font-size:12px;color:var(--tx2);margin-top:4px;font-family:var(--mono)}
+.ov-close{background:none;border:1px solid var(--b2);border-radius:7px;color:var(--tx2);padding:6px 9px;cursor:pointer;font-size:16px;transition:all 0.15s;line-height:1}
+.ov-close:hover{border-color:var(--b3);color:var(--tx)}
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.ov-stat{background:var(--s3);border-radius:var(--r);padding:0.8rem}
+.ov-stat-label{font-size:10px;font-family:var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px}
+.ov-stat-val{font-size:18px;font-weight:700;font-family:var(--mono)}
+.tabs{display:flex;gap:2px;background:var(--s3);border-radius:var(--r);padding:3px;margin-bottom:1.25rem}
+.tab{flex:1;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--tx2);text-align:center;transition:all 0.15s;border:none;background:none;font-family:var(--font)}
+.tab.active{background:var(--s4);color:var(--tx);border:1px solid var(--b2)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.sub-hdr{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;color:var(--tx3);text-transform:uppercase;margin:1.25rem 0 0.6rem;display:flex;align-items:center;justify-content:space-between}
+.thread{background:var(--s3);border:1px solid var(--b1);border-radius:var(--r);padding:0.85rem 1rem;margin-bottom:6px}
+.thread-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px}
+.thread-name{font-size:13px;font-weight:600;flex:1;min-width:0;line-height:1.3}
+.thread-pill{font-size:9px;padding:2px 8px;border-radius:99px;font-family:var(--mono);flex-shrink:0}
+.tp-active{background:var(--gac2);color:var(--ac2);border:1px solid var(--ac2)30}.tp-pending{background:var(--gac3);color:var(--ac3);border:1px solid var(--ac3)30}.tp-closed{background:var(--s5);color:var(--tx3);border:1px solid var(--b2)}
+.thread-desc{font-size:12px;color:var(--tx2);line-height:1.6}
+.ct-card{background:var(--s3);border:1px solid var(--b1);border-radius:var(--r);padding:0.75rem 1rem;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all 0.15s;margin-bottom:5px}
+.ct-card:hover{border-color:var(--b2);background:var(--s4)}
+.ct-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono);flex-shrink:0;background:var(--gac);color:var(--ac);border:1px solid var(--ac)25}
+.ct-av.friend{background:var(--gac3);color:var(--ac3);border:1px solid var(--ac3)25}
+.ct-name{font-size:13px;font-weight:600}.ct-role{font-size:11px;color:var(--tx2)}
+.friend-pill{font-size:9px;background:var(--gac3);color:var(--ac3);border:1px solid var(--ac3)25;padding:1px 6px;border-radius:99px;font-family:var(--mono);margin-left:6px}
+.ct-detail{display:none;background:var(--s4);border:1px solid var(--b2);border-radius:var(--r);padding:1.25rem;margin-top:5px;margin-bottom:5px}
+.ct-detail.open{display:block;animation:fadeUp 0.2s ease}
+.detail-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);margin-bottom:8px}
+.detail-row i{font-size:15px;color:var(--tx3);width:18px;flex-shrink:0}
+.detail-row a{color:var(--ac);text-decoration:none}
+.detail-row a:hover{text-decoration:underline}
+.log-entry{display:flex;gap:10px;font-size:12px;color:var(--tx2);padding:7px 10px;background:var(--s5);border-radius:7px;margin-bottom:5px;line-height:1.5;border-left:2px solid var(--b3)}
+.log-date{color:var(--tx3);flex-shrink:0;font-family:var(--mono);font-size:11px;min-width:80px}
+.log-type{font-size:9px;font-family:var(--mono);text-transform:uppercase;padding:1px 5px;border-radius:4px;letter-spacing:0.05em;margin-right:4px;flex-shrink:0}
+.lt-visita{background:var(--gac);color:var(--ac);border:1px solid var(--ac)25}
+.lt-llamada{background:var(--gac2);color:var(--ac2);border:1px solid var(--ac2)25}
+.lt-mail{background:var(--gac3);color:var(--ac3);border:1px solid var(--ac3)25}
+.lt-nota{background:var(--s5);color:var(--tx3);border:1px solid var(--b2)}
+.sent-row{display:flex;gap:6px;margin-bottom:1.25rem}
+.sent-opt{flex:1;padding:9px 6px;border-radius:var(--r);border:1px solid var(--b2);background:var(--s3);color:var(--tx2);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:center}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row-1{margin-bottom:12px}
+.form-label{font-size:11px;font-family:var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px}
+.form-input{width:100%;background:var(--s3);border:1px solid var(--b2);color:var(--tx);font-family:var(--font);font-size:13px;padding:9px 12px;border-radius:var(--r);outline:none;transition:border-color 0.15s}
+.form-input::placeholder{color:var(--tx4)}
+.form-input:focus{border-color:var(--b3)}
+textarea.form-input{min-height:80px;resize:vertical;line-height:1.5}
+.form-select{width:100%;background:var(--s3);border:1px solid var(--b2);color:var(--tx);font-family:var(--mono);font-size:12px;padding:9px 12px;border-radius:var(--r);cursor:pointer;outline:none}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--b1)}
+.obj-box{background:var(--s3);border-radius:var(--r);padding:10px 14px;margin-bottom:8px;font-size:12px;color:var(--tx2);line-height:1.6;border-left:2px solid}
+.obj-label{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:3px;font-weight:500}
+.next-action-box{background:var(--gac2);border:1px solid var(--ac2)25;border-radius:var(--r);padding:10px 14px;margin-bottom:0.75rem;cursor:pointer;transition:all 0.15s}
+.next-action-box:hover{border-color:var(--ac2)50}
+.na-label{font-size:10px;font-family:var(--mono);color:var(--ac2);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.na-text{font-size:13px;color:var(--tx);font-weight:500}
+.na-empty{font-size:12px;color:var(--ac2)80;font-style:italic}
+.cfg-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:1.5rem;margin-bottom:1rem}
+.cfg-title{font-size:13px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.cfg-row{display:grid;grid-template-columns:90px 1fr 56px;align-items:center;gap:14px;margin-bottom:12px}
+.cfg-clase{font-size:12px;font-family:var(--mono);font-weight:500}
+.cfg-val{font-size:13px;font-family:var(--mono);color:var(--ac2);text-align:right;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--s5);border-radius:99px;cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ac);cursor:pointer;box-shadow:0 0 8px var(--ac)80;transition:transform 0.1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--ac);cursor:pointer}
+.w-row{display:grid;grid-template-columns:1fr 80px 56px;align-items:center;gap:14px;margin-bottom:12px}
+.w-label{font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:7px}
+.w-label i{font-size:14px;color:var(--tx3)}
+.w-val{font-size:13px;font-family:var(--mono);color:var(--ac);text-align:right;font-weight:500}
+.w-total{font-size:12px;font-family:var(--mono);margin-top:6px}
+.cfg-select{width:100%;background:var(--s3);border:1px solid var(--b2);color:var(--tx);font-family:var(--mono);font-size:13px;padding:9px 14px;border-radius:var(--r);cursor:pointer;outline:none}
+.hint{font-size:11px;color:var(--tx4);margin-top:6px;font-family:var(--mono)}
+.add-btn{display:flex;align-items:center;gap:7px;font-size:12px;font-family:var(--font);color:var(--tx2);border:1px dashed var(--b3);border-radius:var(--r);padding:9px 14px;cursor:pointer;background:none;width:100%;margin-top:6px;transition:all 0.15s}
+.add-btn:hover{background:var(--s3);color:var(--tx);border-color:var(--b4)}
+.add-btn i{font-size:14px}
+.heatmap{display:flex;flex-direction:column;gap:6px}
+.hm-row{display:flex;align-items:center;gap:8px}
+.hm-label{font-size:11px;font-family:var(--mono);color:var(--tx2);width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-cells{display:flex;gap:3px;flex:1}
+.hm-cell{width:16px;height:16px;border-radius:3px;flex-shrink:0;cursor:default;transition:transform 0.1s}
+.hm-cell:hover{transform:scale(1.3)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(4,6,12,0.9);z-index:300;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--s2);border:1px solid var(--b3);border-radius:var(--rxl);width:100%;max-width:520px;padding:1.75rem;animation:fadeUp 0.2s ease}
+.modal-title{font-size:18px;font-weight:700;letter-spacing:-0.3px;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0;padding:1rem}.score-hero{grid-template-columns:1fr 1fr;gap:1rem}.sh-divider{display:none}.pillars{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">AB</div>
+    <div><div class="logo-text">ABB CRM</div><div class="logo-sub">Instrumentación</div></div>
+  </div>
+  <div class="nav-group">General</div>
+  <a class="nav-item active" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+  <a class="nav-item" onclick="nav('empresas',this)"><i class="ti ti-building-factory-2"></i>Empresas<span class="nav-badge" id="nb-alerts" style="display:none">0</span></a>
+  <a class="nav-item" onclick="nav('actividad',this)"><i class="ti ti-timeline"></i>Actividad</a>
+  <div class="nav-group">Sistema</div>
+  <a class="nav-item" onclick="nav('config',this)"><i class="ti ti-settings-2"></i>Configuración</a>
+  <div class="nav-footer"><div class="nav-user"><strong>NachoMacca</strong>Sales Specialist · ABB</div></div>
+</nav>
+
+<main class="main">
+<div id="pg-dashboard" class="page active">
+  <div class="topbar">
+    <div><div class="page-title">Dashboard</div><div class="page-sub" id="dash-date"></div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-visita')"><i class="ti ti-plus"></i>Registrar visita</button></div>
+  </div>
+  <div class="score-hero" id="score-hero"></div>
+  <div class="pillars" id="pillars"></div>
+  <div class="stat-grid" id="stat-grid"></div>
+  <div class="sec-hdr"><div class="sec-title">Alertas activas</div><div id="alert-badge" style="font-size:11px;color:var(--ac4);font-family:var(--mono)"></div></div>
+  <div id="alerts-list"></div>
+  <div class="sec-hdr" style="margin-top:1.75rem"><div class="sec-title">Actividad por empresa — últimas 8 semanas</div></div>
+  <div class="heatmap" id="heatmap"></div>
+</div>
+
+<div id="pg-empresas" class="page">
+  <div class="topbar">
+    <div><div class="page-title">Empresas</div><div class="page-sub">Oil & Gas · Gas & Distribución · Refinería</div></div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="exportCSV()"><i class="ti ti-download"></i>Exportar CSV</button>
+      <button class="btn btn-primary" onclick="openModal('modal-empresa')"><i class="ti ti-plus"></i>Nueva empresa</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="search-inp" placeholder="Buscar empresa, sector o ciudad..." oninput="renderEmpresas()">
+    <select id="sort-sel" onchange="renderEmpresas()">
+      <option value="urgencia">Urgencia</option><option value="clase">Clase A→C</option>
+      <option value="nombre">Nombre A-Z</option><option value="ultimo">Último contacto</option><option value="pipeline">Pipeline</option>
+    </select>
+  </div>
+  <div class="emp-list" id="emp-list"></div>
+</div>
+
+<div id="pg-actividad" class="page">
+  <div class="topbar">
+    <div><div class="page-title">Actividad reciente</div><div class="page-sub">Historial completo de interacciones</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-visita')"><i class="ti ti-plus"></i>Registrar visita</button></div>
+  </div>
+  <div id="activity-feed-full"></div>
+</div>
+
+<div id="pg-config" class="page">
+  <div class="topbar"><div><div class="page-title">Configuración</div><div class="page-sub">Personalizá el sistema según tu forma de trabajar</div></div></div>
+  <div class="cfg-card">
+    <div class="cfg-title"><i class="ti ti-clock" style="color:var(--ac);font-size:17px"></i>Frecuencia de contacto por clase</div>
+    <div class="cfg-row"><span class="cfg-clase" style="color:#8898ff">Clase A</span><input type="range" min="3" max="60" step="1" id="freq-a" value="15" oninput="ufl('a')"><span class="cfg-val" id="fv-a">15d</span></div>
+    <div class="cfg-row"><span class="cfg-clase" style="color:var(--ac2)">Clase B</span><input type="range" min="7" max="90" step="1" id="freq-b" value="30" oninput="ufl('b')"><span class="cfg-val" id="fv-b">30d</span></div>
+    <div class="cfg-row"><span class="cfg-clase" style="color:var(--tx2)">Clase C</span><input type="range" min="15" max="180" step="1" id="freq-c" value="60" oninput="ufl('c')"><span class="cfg-val" id="fv-c">60d</span></div>
+    <p class="hint">Clientes que superen estos días sin contacto aparecen como alerta.</p>
+  </div>
+  <div class="cfg-card">
+    <div class="cfg-title"><i class="ti ti-adjustments-horizontal" style="color:var(--ac2);font-size:17px"></i>Ponderación del score de vendedor</div>
+    <p class="hint" style="margin-bottom:1rem">Ajustá cuánto pesa cada pilar. La suma debe dar 100.</p>
+    <div class="w-row"><span class="w-label"><i class="ti ti-chart-bar"></i>Pipeline vs ventas</span><input type="range" min="5" max="60" step="5" id="w-pipeline" value="35" oninput="uw()"><span class="w-val" id="wv-pipeline">35%</span></div>
+    <div class="w-row"><span class="w-label"><i class="ti ti-calendar-check"></i>Frecuencia visitas</span><input type="range" min="5" max="60" step="5" id="w-freq" value="30" oninput="uw()"><span class="w-val" id="wv-freq">30%</span></div>
+    <div class="w-row"><span class="w-label"><i class="ti ti-mood-smile"></i>Sentiment promedio</span><input type="range" min="5" max="60" step="5" id="w-sentiment" value="20" oninput="uw()"><span class="w-val" id="wv-sentiment">20%</span></div>
+    <div class="w-row"><span class="w-label"><i class="ti ti-git-branch"></i>Concentración cartera</span><input type="range" min="5" max="40" step="5" id="w-conc" value="15" oninput="uw()"><span class="w-val" id="wv-conc">15%</span></div>
+    <div class="w-total" id="w-total" style="color:var(--ac2)">Total: 100% ✓</div>
+  </div>
+  <div class="cfg-card">
+    <div class="cfg-title"><i class="ti ti-calendar" style="color:var(--ac3);font-size:17px"></i>Mes de inicio del año fiscal</div>
+    <select class="cfg-select" id="fiscal-month"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
+    <p class="hint" style="margin-top:8px">Usado para calcular el avance esperado de pipeline según la etapa del año.</p>
+  </div>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="saveConfig()"><i class="ti ti-device-floppy" style="font-size:16px"></i>Guardar configuración</button>
+</div>
+</main>
+
+<div class="ov-bg" id="ov-empresa"><div class="ov-box" id="ov-empresa-inner"></div></div>
+
+<div class="modal-bg" id="modal-visita">
+  <div class="modal-box">
+    <div class="modal-title"><i class="ti ti-plus" style="color:var(--ac);font-size:20px"></i>Registrar interacción</div>
+    <div class="form-row">
+      <div><div class="form-label">Empresa</div><select class="form-select" id="mv-empresa"></select></div>
+      <div><div class="form-label">Contacto</div><select class="form-select" id="mv-contacto"></select></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Tipo</div><select class="form-select" id="mv-tipo"><option value="visita">Visita presencial</option><option value="llamada">Llamada</option><option value="mail">Mail</option><option value="nota">Nota interna</option></select></div>
+      <div><div class="form-label">Fecha</div><input type="date" class="form-input" id="mv-fecha"></div>
+    </div>
+    <div class="form-row-1"><div class="form-label">Descripción</div><textarea class="form-input" id="mv-desc" placeholder="Qué pasó, qué se habló, próximos pasos..."></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-visita')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveVisita()"><i class="ti ti-check"></i>Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-empresa">
+  <div class="modal-box">
+    <div class="modal-title"><i class="ti ti-building-factory-2" style="color:var(--ac);font-size:20px"></i>Nueva empresa</div>
+    <div class="form-row">
+      <div><div class="form-label">Nombre</div><input class="form-input" id="ne-nombre" placeholder="ej. TGS"></div>
+      <div><div class="form-label">Clase</div><select class="form-select" id="ne-clase"><option value="A">Clase A — Alta prioridad</option><option value="B">Clase B — Media</option><option value="C">Clase C — Baja</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Sector</div><input class="form-input" id="ne-sector" placeholder="ej. Gas · Transporte"></div>
+      <div><div class="form-label">Ciudad</div><input class="form-input" id="ne-ciudad" placeholder="ej. Buenos Aires"></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Vendido YTD (USD)</div><input class="form-input" type="number" id="ne-vendido" placeholder="0"></div>
+      <div><div class="form-label">Pipeline proyectado (USD)</div><input class="form-input" type="number" id="ne-proyectado" placeholder="0"></div>
+    </div>
+    <div class="form-row-1"><div class="form-label">Intereses de la empresa</div><textarea class="form-input" id="ne-intereses-co" placeholder="Qué necesita, qué compra..."></textarea></div>
+    <div class="form-row-1"><div class="form-label">Mis objetivos</div><textarea class="form-input" id="ne-intereses-yo" placeholder="Qué quiero lograr..."></textarea></div>
+    <div class="form-row-1"><div class="form-label">Próxima acción</div><input class="form-input" id="ne-next" placeholder="ej. Llamar a Bergami para propuesta XIO"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-empresa')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEmpresa()"><i class="ti ti-check"></i>Crear empresa</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-edit-empresa">
+  <div class="modal-box">
+    <div class="modal-title"><i class="ti ti-edit" style="color:var(--ac3);font-size:20px"></i>Editar empresa</div>
+    <input type="hidden" id="ee-id">
+    <div class="form-row">
+      <div><div class="form-label">Nombre</div><input class="form-input" id="ee-nombre"></div>
+      <div><div class="form-label">Clase</div><select class="form-select" id="ee-clase"><option value="A">Clase A</option><option value="B">Clase B</option><option value="C">Clase C</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Sector</div><input class="form-input" id="ee-sector"></div>
+      <div><div class="form-label">Ciudad</div><input class="form-input" id="ee-ciudad"></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Vendido YTD (USD)</div><input class="form-input" type="number" id="ee-vendido"></div>
+      <div><div class="form-label">Pipeline proyectado (USD)</div><input class="form-input" type="number" id="ee-proyectado"></div>
+    </div>
+    <div class="form-row-1"><div class="form-label">Intereses empresa</div><textarea class="form-input" id="ee-intereses-co"></textarea></div>
+    <div class="form-row-1"><div class="form-label">Mis objetivos</div><textarea class="form-input" id="ee-intereses-yo"></textarea></div>
+    <div class="form-row-1"><div class="form-label">Próxima acción</div><input class="form-input" id="ee-next"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-empresa')">Cancelar</button>
+      <button class="btn btn-primary" onclick="updateEmpresa()"><i class="ti ti-check"></i>Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-contacto">
+  <div class="modal-box">
+    <div class="modal-title"><i class="ti ti-user-plus" style="color:var(--ac2);font-size:20px"></i>Agregar contacto</div>
+    <input type="hidden" id="nc-empresa-id">
+    <div class="form-row">
+      <div><div class="form-label">Nombre completo</div><input class="form-input" id="nc-nombre" placeholder="ej. Juan Pérez"></div>
+      <div><div class="form-label">Rol / cargo</div><input class="form-input" id="nc-rol" placeholder="ej. Jefe de Instrumentación"></div>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Mail</div><input class="form-input" id="nc-mail" type="email" placeholder="juan@empresa.com"></div>
+      <div><div class="form-label">Teléfono</div><input class="form-input" id="nc-tel" placeholder="+54 9 11 ..."></div>
+    </div>
+    <div class="form-row-1"><div class="form-label">¿Es contacto de confianza?</div><select class="form-select" id="nc-friend"><option value="false">No — contacto normal</option><option value="true">Sí — contacto clave / amigo</option></select></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-contacto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveContacto()"><i class="ti ti-check"></i>Agregar contacto</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-next">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-title"><i class="ti ti-arrow-right" style="color:var(--ac2);font-size:20px"></i>Próxima acción</div>
+    <input type="hidden" id="mn-id">
+    <div class="form-row-1"><div class="form-label">Qué tengo que hacer con este cliente</div><input class="form-input" id="mn-text" placeholder="ej. Llamar a Bergami para propuesta XIO formal"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-next')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveNext()"><i class="ti ti-check"></i>Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SK='crm_abb_v3';
+const DEF={
+  config:{freqA:15,freqB:30,freqC:60,wPipeline:35,wFreq:30,wSentiment:20,wConc:15,fiscalMonth:1},
+  companies:[
+    {id:'metrogas',name:'Metrogas',clase:'A',sector:'Gas · Distribución',ciudad:'Buenos Aires',vendido:0,proyectado:0,
+     intereses_empresa:'Telemetría red distribución, cromatografía, instrumentación general, relevamiento de fugas',
+     intereses_mios:'Avanzar proyecto XIO con Bergami, visita con cromatógrafo a Veiga, contactar compras (Jonathan Fabrega)',
+     next_action:'Preparar propuesta formal XIO para Bergami y Curcio',
+     ultimo_contacto:'2026-02-13',sentiment:2,
+     threads:[
+       {id:'t1',nombre:'Proyecto telemetría / XIO con Bergami',estado:'active',desc:'Agustín Bergami — Supervisor de Regulación. Proyecto de modernizar red de gas con telemetría y control remoto. XIO: Local Host VPN, switch, 4 puertos ethernet, hasta 22 módulos TFIO, 12-24V, 1.5W. Reunión 13/02. Pendiente: propuesta formal.'},
+       {id:'t2',nombre:'Visita con cromatógrafo a Veiga',estado:'pending',desc:'Fernando Veiga (Lab Calidad de Gas). Visita pendiente para presentar cromatógrafo. Coordinar fecha.'},
+       {id:'t3',nombre:'Contactar área de compras',estado:'pending',desc:'Jonathan Fabrega en Compras. No ven la parte comercial directamente. Confirmar rol y canal correcto.'}
+     ],
+     contacts:[
+       {id:'c1',nombre:'Hernán Letcher',rol:'Instrumentación',mail:'hletcher@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[{fecha:'2026-01-13',tipo:'nota',texto:'Primer contacto registrado.'}]},
+       {id:'c2',nombre:'Guillermo Zavala',rol:'Instrumentación',mail:'gzavala@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c3',nombre:'Germán Suchan',rol:'Instrumentación',mail:'gsuchan@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c4',nombre:'Agustín Alcorta',rol:'Relevamiento de Fuga',mail:'oalcorta@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c5',nombre:'Osmar Andrioli',rol:'Relevamiento de Fuga',mail:'oandriol@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c6',nombre:'Leonardo Fama',rol:'Relevamiento de Fuga',mail:'lfama@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c7',nombre:'Ariel Palacio Campo',rol:'Lab Calidad de Gas',mail:'lpalacio@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c8',nombre:'Rodrigo Fanuele',rol:'Lab Calidad de Gas',mail:'rfanuele@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c9',nombre:'Fernando Veiga',rol:'Lab Calidad de Gas — objetivo cromatógrafo',mail:'fveiga@metrogas.com.ar',tel:'',ultimo:'2026-01-16',friend:false,log:[{fecha:'2026-01-16',tipo:'nota',texto:'Identificado para visita con cromatógrafo.'}]},
+       {id:'c10',nombre:'Damián Cocherari',rol:'Lab Calidad de Gas',mail:'dcochera@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c11',nombre:'Jonathan Fabrega',rol:'Compras',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[{fecha:'2026-01-13',tipo:'nota',texto:'No ven la parte comercial directamente.'}]},
+       {id:'c12',nombre:'Agustín Bergami',rol:'Supervisor de Regulación',mail:'',tel:'',ultimo:'2026-02-13',friend:false,log:[{fecha:'2026-02-13',tipo:'visita',texto:'Reunión con Manuel Curcio. Proyecto telemetría XIO. Interesado en modernizar red de distribución con control remoto.'}]},
+       {id:'c13',nombre:'Manuel Curcio',rol:'Metrogas',mail:'',tel:'',ultimo:'2026-02-13',friend:false,log:[{fecha:'2026-02-13',tipo:'visita',texto:'Reunión junto con Bergami sobre proyecto XIO telemetría.'}]}
+     ]},
+    {id:'cgc',name:'CGC',clase:'A',sector:'Oil & Gas · Upstream / Downstream',ciudad:'Bs As / Neuquén / Río Gallegos',vendido:0,proyectado:0,
+     intereses_empresa:'Cromatografía fiscal, instrumentación de campo, proyectos Neuquén y Río Gallegos',
+     intereses_mios:'Avanzar PM Fiscal Río Gallegos (Sensi/cromatógrafo), fortalecer relación post-reunión 2/2/26',
+     next_action:'Seguimiento propuesta PM Fiscal Río Gallegos con Cristian Perez / Sensi',
+     ultimo_contacto:'2026-02-02',sentiment:2,
+     threads:[
+       {id:'t4',nombre:'PM Fiscal Río Gallegos — cromatógrafo Sensi',estado:'active',desc:'Reunión con Cristian Perez (Sensi) 2/2/26. PM Fiscal a TGS. Homologados en TGS (gran punto). Peso: 50 kg. Web Server embebido para verificación remota. Bombas 1 año vida útil (3 bombas = 3 años sin recambio). Diego Iacono tiró contactos de Comodoro y Río Gallegos.'},
+       {id:'t5',nombre:'Proyectos Neuquén — Marcos Romero',estado:'pending',desc:'Marcos Romero es Gerente de Proyectos Neuquén. Pendiente: identificar oportunidades activas en la zona.'},
+       {id:'t6',nombre:'Compras Bs As — seguimiento',estado:'pending',desc:'Pablo Suárez y Mariano Musacchio son analistas de compras en Bs As. Patricia Díaz es Gerente de Compras. Jhender Meneses es Supervisor Operaciones/Compras.'}
+     ],
+     contacts:[
+       {id:'c14',nombre:'Pablo Suárez',rol:'Analista de Compras Bs As',mail:'pablo_suarez@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c15',nombre:'Marcos Romero',rol:'Gerente de Proyectos Neuquén',mail:'Marcos_Romero@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c16',nombre:'Mariano Musacchio',rol:'Analista de Compras Bs As',mail:'mariano_musacchio@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c17',nombre:'Jhender Meneses',rol:'Supervisor Operaciones/Compras',mail:'Jhender_Meneses@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c18',nombre:'Patricia Díaz',rol:'Gerente de Compras',mail:'Patricia_diaz@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c19',nombre:'Diego Iacono',rol:'Líder Almacenamiento Río Gallegos',mail:'',tel:'',ultimo:'2026-02-02',friend:false,log:[{fecha:'2026-02-02',tipo:'visita',texto:'Reunión Sensi: tiró contactos de Comodoro y Río Gallegos. Excelente rapport.'}]},
+       {id:'c20',nombre:'Diego Herrera',rol:'CGC',mail:'Diego_Herrera@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c21',nombre:'Jerónimo Figueroa',rol:'CGC',mail:'jeronimo_figueroa@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c22',nombre:'Hugo Troggu',rol:'CGC',mail:'Hugo_Troggu@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c23',nombre:'Nancy Rementeria',rol:'CGC',mail:'Nancy_Rementeria@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+     ]},
+    {id:'ypf',name:'YPF',clase:'A',sector:'Oil & Gas · Refinería Ensenada',ciudad:'Ensenada / La Plata',vendido:0,proyectado:0,
+     intereses_empresa:'AM materiales ABB, analizadores, instrumentos Ensenada, compras transversales',
+     intereses_mios:'Sostener AM vigente (ítems a cambiar de rango), ampliar relación con Mantenimiento Analítica',
+     next_action:'Gestionar cambios de rango AM con Melina Pavon (Item 5→K, 9→M, 10→H, 15→L, 16→T)',
+     ultimo_contacto:'2026-01-16',sentiment:2,
+     threads:[
+       {id:'t7',nombre:'Revisión AM Cableado — cambios de rango',estado:'active',desc:'Ítems pendientes: Item 5→rango K, Item 9→rango M, Item 10→rango H, Item 15→rango L, Item 16→rango T. Gestionar con Melina Pavon (responsable AM materiales ABB).'},
+       {id:'t8',nombre:'Relación Mantenimiento Analítica Ensenada',estado:'pending',desc:'Gustavo González — Supervisor Instrumentos Analizadores Ensenada. Javier Pachamé — Gerencia Mant Instrumentos. Fortalecer vínculo y detectar necesidades técnicas.'}
+     ],
+     contacts:[
+       {id:'c24',nombre:'Melina Pavon',rol:'Analista Compras — AM materiales ABB',mail:'melina.l.pavon@ypf.com',tel:'+54 221 442-8364',ultimo:'2026-01-16',friend:false,log:[{fecha:'2026-01-16',tipo:'mail',texto:'Revisión AM cableado, cambios de rango pendientes.'}]},
+       {id:'c25',nombre:'Julieta Gauna',rol:'Responsable Compras Transversales',mail:'Julieta.gauna@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c26',nombre:'Noelia Longo',rol:'Compras (reporta a Gauna)',mail:'Noelia.d.longo@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c27',nombre:'Julián Loyola',rol:'Compras (reporta a Gauna)',mail:'Julian.loyola@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c28',nombre:'Constanza Aste',rol:'Compras (reporta a Gauna)',mail:'constanza.aste@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c29',nombre:'Gustavo González',rol:'Supervisor Instrumentos Analizadores Ensenada',mail:'gustavo.gonzalez@ypf.com',tel:'+54 221 4424569',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c30',nombre:'Marcos Pradas',rol:'YPF Ensenada',mail:'marcos.pradas@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c31',nombre:'Rubén Berho',rol:'YPF Ensenada',mail:'ruben.berho@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c32',nombre:'Javier Pachamé',rol:'Gerencia Mantenimiento Instrumentos Ensenada',mail:'javier.pachame@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c33',nombre:'Juan F. Porta',rol:'Ingeniería / Usuarios Instrumentación',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c34',nombre:'Juan Pablo Sellant',rol:'Ingeniería / Usuarios Instrumentación',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+     ]},
+    {id:'axion',name:'Axion / PAE',clase:'A',sector:'Oil & Gas · Refinería Campana',ciudad:'Campana / Neuquén',vendido:0,proyectado:0,
+     intereses_empresa:'Cromatografía (Shelter 3), wireless Hart ISA100, reemplazo PGC5000, AM Servicios',
+     intereses_mios:'Recuperar OC Shelter 3, proponer Try&Buy Wireless Hart, revisar AM Servicios, capacitación analítica',
+     next_action:'Coordinar recorrida planta Campana con Gamaleri y Macca para evaluar cromatógrafos Shelter 3',
+     ultimo_contacto:'2026-01-05',sentiment:2,
+     threads:[
+       {id:'t9',nombre:'Proyecto Shelter 3 — cromas Butano/Propano',estado:'active',desc:'Primera visita Campana 26/11/25. Mouriño, Melisa Prost y Horacio Terpin (ABB). 2 cromas Butano + 2 cromas Propano. Acción: recorrida de planta con Guillermo Gamaleri e Ignacio Macca.'},
+       {id:'t10',nombre:'Try & Buy Wireless Hart ISA100',estado:'pending',desc:'Tienen cientos de wireless ISA 100 instalados. Oportunidad de proponer Try & Buy Wireless Hart.'},
+       {id:'t11',nombre:'Reemplazo 3 PGC5000',estado:'pending',desc:'Hay 3 PGC5000 a reemplazar. Lo sigue Octavio Santanatoglia. Retomar contacto.'},
+       {id:'t12',nombre:'AM Servicios — revisión y ampliación',estado:'pending',desc:'AM en negociación. Asignar tareas a ítems existentes o sumar líneas de mantenimiento preventivo/demanda.'},
+       {id:'t13',nombre:'Capacitación personal analítica PAE',estado:'pending',desc:'Propuesto en reunión Campana: capacitación al personal de Analítica sobre equipos ABB.'}
+     ],
+     contacts:[
+       {id:'c35',nombre:'Diego Mouriño',rol:'Engineering Vice President',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[{fecha:'2026-01-05',tipo:'visita',texto:'Primera visita Campana. Participó en reunión inicial Shelter 3.'}]},
+       {id:'c36',nombre:'Melisa Prost',rol:'Futura responsable Refinería Campana',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[{fecha:'2026-01-05',tipo:'visita',texto:'Primera visita Campana. Interlocutora clave a futuro.'}]},
+       {id:'c37',nombre:'Javier Mascheroni',rol:'Gerente de Activos',mail:'',tel:'+5493489632165',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c38',nombre:'Ernesto Lapadula',rol:'Mantenimiento y Confiabilidad',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c39',nombre:'Maximiliano Cabral',rol:'Confiabilidad (Ex Bunge)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c40',nombre:'Diego Caironi',rol:'Mantenimiento (amigo de Diego Cast)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c41',nombre:'Camila Schachmann',rol:'Compradora AM (PAE)',mail:'CSchachmann@panenergy.com',tel:'+5491166967388',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c42',nombre:'Alexis Corfias',rol:'Gerente de Compras (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c43',nombre:'Orlando Chavez',rol:'Comprador Axion (PAE)',mail:'OChavez@panenergy.com',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c44',nombre:'Mayra Gargano',rol:'Compradora Axion — P&SCM Refining',mail:'MGargano@pan-energy.com',tel:'+5403489360357',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c45',nombre:'Federico Epstein',rol:'PM de SAO (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c46',nombre:'Pablo Duraschi',rol:'Gerente de Proyectos Neuquén (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+       {id:'c47',nombre:'Gerardo Doria',rol:'Proyectos Neuquén (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]}
+     ]},
+    {id:'raizen',name:'Raizen (Shell)',clase:'A',sector:'Oil & Gas · Refinería Sierras Blancas',ciudad:'Luján de Cuyo / Bs As',vendido:0,proyectado:0,
+     intereses_empresa:'Instrumentación analítica, proyecto FCCU, mantenimiento instrumentos',
+     intereses_mios:'Aprovechar relaciones de confianza (Di Florio y Fuentes), avanzar con proyectos post-FCCU',
+     next_action:'Llamar a Hernán Di Florio para retomar proyectos activos y ver estado FCCU',
+     ultimo_contacto:'2026-01-13',sentiment:2,
+     threads:[
+       {id:'t14',nombre:'Proyecto FCCU — instrumentos',estado:'pending',desc:'Esteban Knoll y Pablo Bibiloni a cargo FCCU. Sofía Benavides lideraba instrumentos. Pendiente: retomar contacto para entender estado actual.'},
+       {id:'t15',nombre:'Mantenimiento Analítica — Mariano Noli',estado:'pending',desc:'Mariano Noli en equipo de Hernán, confiabilidad. Federico Fuentes también. Aprovechar relación con Fuentes.'},
+       {id:'t16',nombre:'Proyectos — Di Lisio, Olcese, Ochoa',estado:'pending',desc:'Sebastián Olcese, Martín Di Lisio y Diego Ochoa en proyectos. Di Florio (amigo) puede ser puerta de entrada.'}
+     ],
+     contacts:[
+       {id:'c48',nombre:'Hernán Di Florio',rol:'Confiabilidad / Referente técnico',mail:'hernan.diflorio@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:true,log:[{fecha:'2026-01-13',tipo:'nota',texto:'Contacto de confianza — un amigo que estará feliz de vernos.'}]},
+       {id:'c49',nombre:'Federico Fuentes',rol:'Confiabilidad',mail:'federico.fuentes@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:true,log:[{fecha:'2026-01-13',tipo:'nota',texto:'Contacto de confianza — otro amigo.'}]},
+       {id:'c50',nombre:'Sebastián Olcese',rol:'Proyectos',mail:'Sebastian.Olcese@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c51',nombre:'Diego Ochoa Encinas',rol:'Proyectos',mail:'D.OchoaEncinas@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c52',nombre:'Martín Di Lisio',rol:'Proyectos',mail:'martin.dilisio@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c53',nombre:'Mariano Noli',rol:'Confiabilidad (equipo Hernán)',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c54',nombre:'Leandro López',rol:'Mantenimiento Analítica',mail:'leandro.lopez@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c55',nombre:'Fabián Badin',rol:'Compras',mail:'fabian.badin@proveedoresraizen.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+       {id:'c56',nombre:'Pablo Castañeda',rol:'Jefe Mant Instrumentos Sierras Blancas',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+     ]}
+  ]
+};
+
+function loadState(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(DEF));}
+function saveState(){try{localStorage.setItem(SK,JSON.stringify(state));}catch(e){}}
+let state=loadState();
+let openCoId=null;
+
+function ds(d){if(!d)return 9999;return Math.floor((new Date()-new Date(d))/86400000);}
+function fd(d){if(!d)return '—';return new Date(d).toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'2-digit'});}
+function fdFull(d){if(!d)return '—';return new Date(d).toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fq(c){const cfg=state.config;return c==='A'?cfg.freqA:c==='B'?cfg.freqB:cfg.freqC;}
+function ini(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function uid(){return 'x'+Math.random().toString(36).slice(2,9);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  if(id==='dashboard')renderDashboard();
+  if(id==='empresas')renderEmpresas();
+  if(id==='actividad')renderActividad();
+  window.scrollTo(0,0);
+}
+
+function calcScore(){
+  const c=state.config,cos=state.companies,now=new Date();
+  const fs=new Date(now.getFullYear(),c.fiscalMonth-1,1);
+  if(fs>now)fs.setFullYear(now.getFullYear()-1);
+  const yd=(new Date(fs.getFullYear()+1,c.fiscalMonth-1,1)-fs)/86400000;
+  const el=(now-fs)/86400000;
+  const pr=clamp(el/yd,0.01,1);
+  const tv=cos.reduce((s,x)=>s+(x.vendido||0),0);
+  const tp=cos.reduce((s,x)=>s+(x.proyectado||0),0);
+  let ps=68;
+  if(tp>0){const ex=tp*pr;ps=clamp(Math.round((tv/ex)*100),0,100);}
+  let fh=0;
+  cos.forEach(co=>{const f=fq(co.clase),d=ds(co.ultimo_contacto);if(d<=f)fh++;else if(d<=f*1.5)fh+=0.5;});
+  const fs2=clamp(Math.round((fh/Math.max(cos.length,1))*100),0,100);
+  const sm={0:20,1:50,2:85,3:100};
+  const sa=cos.reduce((s,x)=>s+(sm[x.sentiment]||50),0)/Math.max(cos.length,1);
+  const ss=clamp(Math.round(sa),0,100);
+  const tmx=tv||1;
+  const mx=Math.max(...cos.map(x=>(x.vendido||0)/tmx));
+  const cs=tv===0?72:clamp(Math.round((1-mx)*100+20),0,100);
+  const wp=c.wPipeline/100,wf=c.wFreq/100,ws=c.wSentiment/100,wc=c.wConc/100;
+  return{total:clamp(Math.round(ps*wp+fs2*wf+ss*ws+cs*wc),0,100),ps,fs2,ss,cs,pr,tv,tp};
+}
+
+function renderDashboard(){
+  const s=calcScore(),t=s.total;
+  const col=t>=75?'#00d4aa':t>=55?'#f5a930':'#f55252';
+  const lbl=t>=75?'Excelente rendimiento':t>=60?'Buen ritmo':t>=45?'Hay áreas a mejorar':'Requiere atención';
+  const now=new Date();
+  document.getElementById('dash-date').textContent=now.toLocaleDateString('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const tv=state.companies.reduce((s,c)=>s+(c.vendido||0),0);
+  const tp=state.companies.reduce((s,c)=>s+(c.proyectado||0),0);
+  document.getElementById('score-hero').innerHTML=`
+    <div>
+      <div class="sh-label">Score · vendedor</div>
+      <div class="sh-val" style="color:${col}">${t}</div>
+      <div class="sh-tag" style="background:${col}18;color:${col};border:1px solid ${col}30">${lbl}</div>
+    </div>
+    <div class="sh-divider"></div>
+    <div>
+      <div class="sh-label">Pipeline proyectado</div>
+      <div class="sh-val" style="color:var(--ac)">${tp>0?'$'+Math.round(tp/1000)+'k':'—'}</div>
+      <div class="sh-sub">Año fiscal al ${Math.round(s.pr*100)}% de avance</div>
+    </div>
+    <div class="sh-divider"></div>
+    <div>
+      <div class="sh-label">Vendido YTD</div>
+      <div class="sh-val" style="color:var(--ac2)">${tv>0?'$'+Math.round(tv/1000)+'k':'—'}</div>
+      <div class="sh-sub">${tp>0?'vs $'+Math.round(tp*s.pr/1000)+'k esperado':'Ingresá datos en Editar empresa'}</div>
+    </div>
+    <div class="ring-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="46" fill="none" stroke="#1e2235" stroke-width="9"/>
+        <circle cx="55" cy="55" r="46" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="289 289" stroke-dashoffset="${Math.round(289*(1-t/100))}"
+          style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+      </svg>
+      <div class="ring-center"><div class="ring-val" style="color:${col}">${t}</div><div class="ring-sub2">/ 100</div></div>
+    </div>`;
+
+  document.getElementById('pillars').innerHTML=[
+    {lbl:'Pipeline vs meta',val:s.ps,col:'var(--ac)',cls:'p-ac'},
+    {lbl:'Frecuencia visitas',val:s.fs2,col:'var(--ac2)',cls:'p-green'},
+    {lbl:'Sentiment cartera',val:s.ss,col:'var(--ac3)',cls:'p-amber'},
+    {lbl:'Concentración',val:s.cs,col:'#4fa8e8',cls:'p-blue'},
+  ].map(p=>`<div class="pillar ${p.cls}"><div class="pillar-label">${p.lbl}</div><div class="pillar-val" style="color:${p.col}">${p.val}</div><div class="pillar-bar-bg"><div class="pillar-bar" style="width:${p.val}%;background:${p.col}"></div></div><div class="pillar-status">${p.val>=80?'Muy bien':p.val>=60?'OK':p.val>=40?'A mejorar':'Crítico'}</div></div>`).join('');
+
+  const alerts=state.companies.filter(c=>ds(c.ultimo_contacto)>fq(c.clase));
+  const totalThreads=state.companies.reduce((s,c)=>s+(c.threads||[]).filter(t=>t.estado!=='closed').length,0);
+  const totalContacts=state.companies.reduce((s,c)=>s+(c.contacts||[]).length,0);
+  const nb=document.getElementById('nb-alerts');
+  if(alerts.length>0){nb.textContent=alerts.length;nb.style.display='';}else{nb.style.display='none';}
+  document.getElementById('stat-grid').innerHTML=[
+    {icon:'ti-building-factory-2',cls:'ic-ac',lbl:'Empresas en cartera',val:state.companies.length,sub:`${alerts.length} con alertas activas`},
+    {icon:'ti-subtask',cls:'ic-amber',lbl:'Hilos abiertos',val:totalThreads,sub:'proyectos y seguimientos'},
+    {icon:'ti-users',cls:'ic-green',lbl:'Contactos mapeados',val:totalContacts,sub:'personas registradas'},
+  ].map(m=>`<div class="stat-card"><div class="stat-icon ${m.cls}"><i class="ti ${m.icon}"></i></div><div><div class="stat-label">${m.lbl}</div><div class="stat-val">${m.val}</div><div class="stat-sub">${m.sub}</div></div></div>`).join('');
+
+  document.getElementById('alert-badge').textContent=`${alerts.length} empresa${alerts.length!==1?'s':''} fuera de frecuencia`;
+  document.getElementById('alerts-list').innerHTML=alerts.length===0
+    ?`<div style="font-size:12px;color:var(--tx4);padding:10px 0;font-family:var(--mono)">— Sin alertas. Buena frecuencia de contacto.</div>`
+    :alerts.map(a=>{const d=ds(a.ultimo_contacto),f=fq(a.clase);return`<div class="alert-item" onclick="openEmpresa('${a.id}');nav('empresas',document.querySelectorAll('.nav-item')[1])"><div class="av av-red">${a.name.slice(0,2).toUpperCase()}</div><div><div style="font-size:14px;font-weight:600;margin-bottom:3px">${a.name}</div><div style="font-size:11px;color:var(--tx2);font-family:var(--mono)">${a.sector} · última visita: ${fd(a.ultimo_contacto)}</div></div><div class="alerta-tag"><i class="ti ti-alert-triangle" style="font-size:13px"></i>${d}d sin contacto (+${d-f}d)</div></div>`;}).join('');
+
+  const heatColors=['#1a1f30','#1e2a3a','#1a3348','#174060','#0f6e56','#0d9e75','#00c896'];
+  document.getElementById('heatmap').innerHTML=state.companies.map(co=>{
+    const cells=Array.from({length:8},(_,i)=>{
+      const wS=new Date();wS.setDate(wS.getDate()-(i+1)*7);
+      const wE=new Date();wE.setDate(wE.getDate()-i*7);
+      const cnt=co.contacts.flatMap(c=>c.log||[]).filter(l=>{const ld=new Date(l.fecha);return ld>=wS&&ld<wE;}).length;
+      return`<div class="hm-cell" title="${co.name} · sem-${i+1}: ${cnt} interacciones" style="background:${heatColors[Math.min(cnt,6)]}"></div>`;
+    }).reverse().join('');
+    return`<div class="hm-row"><div class="hm-label">${co.name}</div><div class="hm-cells">${cells}</div></div>`;
+  }).join('');
+}
+
+function renderEmpresas(){
+  const q=(document.getElementById('search-inp')||{value:''}).value.toLowerCase();
+  const sort=(document.getElementById('sort-sel')||{value:'urgencia'}).value;
+  let list=state.companies.filter(c=>c.name.toLowerCase().includes(q)||c.sector.toLowerCase().includes(q)||c.ciudad.toLowerCase().includes(q));
+  if(sort==='urgencia')list.sort((a,b)=>(ds(b.ultimo_contacto)*(b.clase==='A'?3:2))-(ds(a.ultimo_contacto)*(a.clase==='A'?3:2)));
+  else if(sort==='clase')list.sort((a,b)=>a.clase.localeCompare(b.clase));
+  else if(sort==='nombre')list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='ultimo')list.sort((a,b)=>new Date(a.ultimo_contacto)-new Date(b.ultimo_contacto));
+  else if(sort==='pipeline')list.sort((a,b)=>b.proyectado-a.proyectado);
+  const sL={0:'frío',1:'tibio',2:'caliente',3:'muy caliente'};
+  const sDot={0:'sd-0',1:'sd-1',2:'sd-2',3:'sd-3'};
+  document.getElementById('emp-list').innerHTML=list.map(c=>{
+    const d=ds(c.ultimo_contacto),f=fq(c.clase),isA=d>f;
+    const threads=(c.threads||[]).filter(t=>t.estado!=='closed').length;
+    const pct=c.proyectado>0?Math.round((c.vendido/c.proyectado)*100):0;
+    return`<div class="emp-row ${isA?'alert-emp':'cls-'+c.clase}" onclick="openEmpresa('${c.id}')">
+      <div class="av ${isA?'av-red':'av-'+c.clase}">${c.name.slice(0,2).toUpperCase()}</div>
+      <div>
+        <div class="emp-name">${c.name}</div>
+        <div class="emp-meta"><span>${c.sector}</span>·<span><span class="sent-dot ${sDot[c.sentiment||0]}"></span>${sL[c.sentiment||0]}</span>·<span>${threads} hilo${threads!==1?'s':''}</span>·<span>${(c.contacts||[]).length} contactos</span></div>
+        ${c.next_action?`<div style="font-size:11px;color:var(--ac2);margin-top:5px;display:flex;align-items:center;gap:5px"><i class="ti ti-arrow-right" style="font-size:12px"></i>${c.next_action}</div>`:''}
+        ${c.proyectado>0?`<div class="pipeline-wrap"><div class="pipeline-bg"><div class="pipeline-fill" style="width:${Math.min(pct,100)}%;background:${pct>=80?'var(--ac2)':pct>=50?'var(--ac3)':'var(--ac)'}"></div></div></div>`:''}
+      </div>
+      <div class="emp-right">
+        <span class="clase-tag ct-${c.clase}">Clase ${c.clase}</span>
+        ${isA?`<span class="alerta-tag"><i class="ti ti-alert-triangle" style="font-size:11px"></i>${d}d</span>`:`<span style="font-size:11px;color:var(--tx2);font-family:var(--mono)">${fd(c.ultimo_contacto)}</span>`}
+        ${c.proyectado>0?`<span style="font-size:11px;color:var(--tx3);font-family:var(--mono)">$${Math.round(c.proyectado/1000)}k</span>`:''}
+      </div>
+    </div>`;}).join('');
+}
+
+function openEmpresa(id){
+  openCoId=id;
+  const c=state.companies.find(x=>x.id===id);if(!c)return;
+  const d=ds(c.ultimo_contacto),f=fq(c.clase),isA=d>f;
+  const sC={0:'#f55252',1:'#f5a930',2:'#00d4aa',3:'#00ff99'};
+  const sL={0:'frío',1:'tibio',2:'caliente',3:'muy caliente'};
+  const pct=c.proyectado>0?Math.round((c.vendido/c.proyectado)*100):null;
+  const threadsH=(c.threads||[]).map(t=>`<div class="thread"><div class="thread-top"><span class="thread-name">${t.nombre}</span><span class="thread-pill ${t.estado==='active'?'tp-active':t.estado==='pending'?'tp-pending':'tp-closed'}">${t.estado==='active'?'activo':t.estado==='pending'?'pendiente':'cerrado'}</span></div><div class="thread-desc">${t.desc}</div></div>`).join('');
+  const ctH=(c.contacts||[]).map(ct=>`<div class="ct-card" onclick="toggleCt('${ct.id}');event.stopPropagation()"><div class="ct-av${ct.friend?' friend':''}">${ini(ct.nombre)}</div><div style="flex:1;min-width:0"><div class="ct-name">${ct.nombre}${ct.friend?`<span class="friend-pill">clave</span>`:''}</div><div class="ct-role">${ct.rol}</div></div><div style="font-size:10px;color:var(--tx4);font-family:var(--mono)">${ct.mail?'✉':''}</div></div><div class="ct-detail" id="ctd-${ct.id}"></div>`).join('');
+  document.getElementById('ov-empresa-inner').innerHTML=`
+    <div class="ov-hdr">
+      <div><div class="ov-title">${c.name}</div><div class="ov-sub">${c.sector} · ${c.ciudad} · Clase ${c.clase}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px" onclick="openEditEmpresa('${c.id}')"><i class="ti ti-edit"></i>Editar</button>
+        <button class="ov-close" onclick="closeEmpresa()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    ${isA?`<div style="background:var(--gac4);border:1px solid var(--ac4)25;border-left:2px solid var(--ac4);border-radius:var(--r);padding:9px 14px;margin-bottom:1.25rem;font-size:12px;color:var(--ac4);display:flex;align-items:center;gap:8px"><i class="ti ti-alert-triangle" style="font-size:15px"></i>Sin contacto hace ${d} días — límite clase ${c.clase}: ${f} días</div>`:''}
+    <div class="ov-stats">
+      <div class="ov-stat"><div class="ov-stat-label">Último contacto</div><div class="ov-stat-val" style="color:${isA?'var(--ac4)':'var(--tx)'};font-size:${isA?'18':'14'}px">${fd(c.ultimo_contacto)}</div></div>
+      <div class="ov-stat"><div class="ov-stat-label">Hilos abiertos</div><div class="ov-stat-val" style="color:var(--ac3)">${(c.threads||[]).filter(t=>t.estado!=='closed').length}</div></div>
+      <div class="ov-stat"><div class="ov-stat-label">Vendido</div><div class="ov-stat-val" style="color:var(--ac2)">${c.vendido>0?'$'+Math.round(c.vendido/1000)+'k':'—'}</div></div>
+      <div class="ov-stat"><div class="ov-stat-label">Pipeline</div><div class="ov-stat-val" style="color:var(--ac)">${c.proyectado>0?'$'+Math.round(c.proyectado/1000)+'k':'—'}</div></div>
+    </div>
+    ${pct!==null?`<div style="margin-bottom:1.25rem"><div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--tx3);margin-bottom:5px"><span>Progreso pipeline</span><span style="color:${pct>=80?'var(--ac2)':pct>=50?'var(--ac3)':'var(--ac)'}">${pct}%</span></div><div style="height:5px;background:var(--s5);border-radius:99px;overflow:hidden"><div style="height:5px;border-radius:99px;width:${Math.min(pct,100)}%;background:${pct>=80?'var(--ac2)':pct>=50?'var(--ac3)':'var(--ac)'};transition:width 0.8s"></div></div></div>`:''}
+    <div class="tabs" id="ov-tabs">
+      <button class="tab active" onclick="ovTab(0)">Resumen</button>
+      <button class="tab" onclick="ovTab(1)">Hilos (${(c.threads||[]).length})</button>
+      <button class="tab" onclick="ovTab(2)">Contactos (${(c.contacts||[]).length})</button>
+    </div>
+    <div class="tab-panel active" id="ovp-0">
+      <div class="next-action-box" onclick="openNextModal('${c.id}')">
+        <div class="na-label"><i class="ti ti-arrow-right" style="font-size:12px"></i>Próxima acción</div>
+        ${c.next_action?`<div class="na-text">${c.next_action}</div>`:`<div class="na-empty">Click para agregar una próxima acción...</div>`}
+      </div>
+      <div class="sub-hdr">Sentiment del cliente</div>
+      <div class="sent-row">${[0,1,2,3].map(s=>`<button class="sent-opt" onclick="setSentiment('${c.id}',${s})" style="border-color:${c.sentiment===s?sC[s]:'var(--b2)'};background:${c.sentiment===s?sC[s]+'18':'var(--s3)'};color:${c.sentiment===s?sC[s]:'var(--tx2)'}">${sL[s]}</button>`).join('')}</div>
+      <div class="obj-box" style="border-left-color:var(--ac)"><div class="obj-label" style="color:var(--ac)">Intereses empresa</div>${c.intereses_empresa}</div>
+      <div class="obj-box" style="border-left-color:var(--ac2)"><div class="obj-label" style="color:var(--ac2)">Mis objetivos</div>${c.intereses_mios}</div>
+      <button class="btn btn-primary" style="margin-top:1rem;width:100%;justify-content:center" onclick="preloadVisita('${c.id}');openModal('modal-visita')"><i class="ti ti-plus"></i>Registrar interacción</button>
+    </div>
+    <div class="tab-panel" id="ovp-1">${threadsH}<button class="add-btn"><i class="ti ti-plus"></i>Agregar hilo (próximamente)</button></div>
+    <div class="tab-panel" id="ovp-2">${ctH}<button class="add-btn" onclick="preloadContacto('${c.id}');openModal('modal-contacto')"><i class="ti ti-user-plus"></i>Agregar contacto</button></div>`;
+  document.getElementById('ov-empresa').classList.add('open');
+}
+
+function ovTab(idx){
+  document.querySelectorAll('#ov-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('[id^="ovp-"]').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+function closeEmpresa(){document.getElementById('ov-empresa').classList.remove('open');document.getElementById('ov-empresa-inner').innerHTML='';openCoId=null;}
+document.getElementById('ov-empresa').addEventListener('click',function(e){if(e.target===this)closeEmpresa();});
+
+function toggleCt(cid){
+  const co=state.companies.find(x=>x.id===openCoId);if(!co)return;
+  const ct=co.contacts.find(x=>x.id===cid);if(!ct)return;
+  const el=document.getElementById('ctd-'+cid);if(!el)return;
+  if(el.classList.contains('open')){el.classList.remove('open');el.innerHTML='';return;}
+  document.querySelectorAll('.ct-detail.open').forEach(d=>{d.classList.remove('open');d.innerHTML='';});
+  const tC={visita:'lt-visita',llamada:'lt-llamada',mail:'lt-mail',nota:'lt-nota'};
+  const logs=(ct.log||[]).sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  const logH=logs.map(l=>`<div class="log-entry"><div class="log-date">${fd(l.fecha)}</div><span class="log-type ${tC[l.tipo]||'lt-nota'}">${l.tipo||'nota'}</span><span>${l.texto}</span></div>`).join('');
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:10px"><div class="ct-av${ct.friend?' friend':''}" style="width:36px;height:36px;font-size:12px">${ini(ct.nombre)}</div><div><div class="ct-name">${ct.nombre}${ct.friend?`<span class="friend-pill">clave</span>`:''}</div><div class="ct-role">${ct.rol}</div></div></div>
+      <button class="ov-close" style="padding:4px 7px" onclick="document.getElementById('ctd-${cid}').classList.remove('open');document.getElementById('ctd-${cid}').innerHTML=''" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+    ${ct.mail?`<div class="detail-row"><i class="ti ti-mail"></i><a href="mailto:${ct.mail}">${ct.mail}</a></div>`:''}
+    ${ct.tel?`<div class="detail-row"><i class="ti ti-phone"></i><span>${ct.tel}</span></div>`:''}
+    <div class="detail-row"><i class="ti ti-calendar"></i><span>Último contacto: ${fd(ct.ultimo)}</span></div>
+    <div class="sub-hdr" style="margin-top:1rem">Historial</div>
+    ${logH||`<div style="font-size:12px;color:var(--tx4);font-family:var(--mono)">— Sin registros aún.</div>`}`;
+  el.classList.add('open');
+}
+
+function setSentiment(id,val){const co=state.companies.find(x=>x.id===id);if(co){co.sentiment=val;saveState();}openEmpresa(id);}
+
+function renderActividad(){
+  const allLogs=[];
+  state.companies.forEach(co=>{co.contacts.forEach(ct=>{(ct.log||[]).forEach(l=>{allLogs.push({fecha:l.fecha,tipo:l.tipo,texto:l.texto,empresa:co.name,contacto:ct.nombre,coId:co.id});});});});
+  allLogs.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  const tC={'visita':'#6272f5','llamada':'#00d4aa','mail':'#f5a930','nota':'#454e6a'};
+  const tH=allLogs.map((l,i)=>`<div class="act-item"><div class="act-dot-wrap"><div class="act-dot" style="background:${tC[l.tipo]||tC.nota}"></div>${i<allLogs.length-1?'<div class="act-line"></div>':''}</div><div class="act-content"><div class="act-header"><span class="act-type-pill" style="background:${tC[l.tipo]||tC.nota}18;color:${tC[l.tipo]||tC.nota};border:1px solid ${tC[l.tipo]||tC.nota}25">${l.tipo}</span><span class="act-company">${l.empresa}</span><span class="act-contact">· ${l.contacto}</span><span class="act-date">${fdFull(l.fecha)}</span></div><div class="act-text">${l.texto}</div></div></div>`).join('');
+  document.getElementById('activity-feed-full').innerHTML=allLogs.length>0?`<div class="activity-feed">${tH}</div>`:`<div style="font-size:13px;color:var(--tx4);padding:2rem 0;text-align:center;font-family:var(--mono)">— Sin actividad registrada aún. Usá "Registrar visita" para empezar.</div>`;
+}
+
+function preloadVisita(coId){const sel=document.getElementById('mv-empresa');if(sel){sel.value=coId;updateCtSel();}}
+function populateVisitaSelects(){
+  const sel=document.getElementById('mv-empresa');if(!sel)return;
+  sel.innerHTML=state.companies.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  sel.onchange=updateCtSel;updateCtSel();
+  document.getElementById('mv-fecha').value=today();
+}
+function updateCtSel(){
+  const eid=document.getElementById('mv-empresa').value;
+  const co=state.companies.find(x=>x.id===eid);
+  const sel=document.getElementById('mv-contacto');if(!co||!sel)return;
+  sel.innerHTML=`<option value="">— Sin contacto específico —</option>`+(co.contacts||[]).map(ct=>`<option value="${ct.id}">${ct.nombre}</option>`).join('');
+}
+function saveVisita(){
+  const eid=document.getElementById('mv-empresa').value;
+  const cid=document.getElementById('mv-contacto').value;
+  const tipo=document.getElementById('mv-tipo').value;
+  const fecha=document.getElementById('mv-fecha').value||today();
+  const texto=document.getElementById('mv-desc').value.trim();
+  if(!eid||!texto){alert('Completá empresa y descripción.');return;}
+  const co=state.companies.find(x=>x.id===eid);if(!co)return;
+  const entry={fecha,tipo,texto};
+  if(cid){const ct=co.contacts.find(x=>x.id===cid);if(ct){ct.log=ct.log||[];ct.log.unshift(entry);ct.ultimo=fecha;}}
+  else if(co.contacts[0]){co.contacts[0].log=co.contacts[0].log||[];co.contacts[0].log.unshift(entry);}
+  co.ultimo_contacto=fecha;
+  saveState();closeModal('modal-visita');document.getElementById('mv-desc').value='';
+  renderDashboard();if(openCoId===eid)openEmpresa(eid);
+}
+
+function saveEmpresa(){
+  const nombre=document.getElementById('ne-nombre').value.trim();if(!nombre){alert('Ingresá un nombre.');return;}
+  state.companies.push({id:uid(),name:nombre,clase:document.getElementById('ne-clase').value,sector:document.getElementById('ne-sector').value||'',ciudad:document.getElementById('ne-ciudad').value||'',vendido:parseInt(document.getElementById('ne-vendido').value)||0,proyectado:parseInt(document.getElementById('ne-proyectado').value)||0,intereses_empresa:document.getElementById('ne-intereses-co').value||'',intereses_mios:document.getElementById('ne-intereses-yo').value||'',next_action:document.getElementById('ne-next').value||'',ultimo_contacto:today(),sentiment:2,threads:[],contacts:[]});
+  saveState();closeModal('modal-empresa');renderEmpresas();renderDashboard();
+}
+
+function openEditEmpresa(id){
+  const c=state.companies.find(x=>x.id===id);if(!c)return;
+  document.getElementById('ee-id').value=id;document.getElementById('ee-nombre').value=c.name;document.getElementById('ee-clase').value=c.clase;document.getElementById('ee-sector').value=c.sector;document.getElementById('ee-ciudad').value=c.ciudad;document.getElementById('ee-vendido').value=c.vendido||0;document.getElementById('ee-proyectado').value=c.proyectado||0;document.getElementById('ee-intereses-co').value=c.intereses_empresa||'';document.getElementById('ee-intereses-yo').value=c.intereses_mios||'';document.getElementById('ee-next').value=c.next_action||'';
+  openModal('modal-edit-empresa');
+}
+function updateEmpresa(){
+  const id=document.getElementById('ee-id').value;
+  const co=state.companies.find(x=>x.id===id);if(!co)return;
+  co.name=document.getElementById('ee-nombre').value.trim()||co.name;co.clase=document.getElementById('ee-clase').value;co.sector=document.getElementById('ee-sector').value;co.ciudad=document.getElementById('ee-ciudad').value;co.vendido=parseInt(document.getElementById('ee-vendido').value)||0;co.proyectado=parseInt(document.getElementById('ee-proyectado').value)||0;co.intereses_empresa=document.getElementById('ee-intereses-co').value;co.intereses_mios=document.getElementById('ee-intereses-yo').value;co.next_action=document.getElementById('ee-next').value;
+  saveState();closeModal('modal-edit-empresa');renderEmpresas();renderDashboard();if(openCoId===id)openEmpresa(id);
+}
+
+function preloadContacto(coId){document.getElementById('nc-empresa-id').value=coId;}
+function saveContacto(){
+  const coId=document.getElementById('nc-empresa-id').value;
+  const co=state.companies.find(x=>x.id===coId);if(!co)return;
+  const nombre=document.getElementById('nc-nombre').value.trim();if(!nombre){alert('Ingresá un nombre.');return;}
+  co.contacts=co.contacts||[];
+  co.contacts.push({id:uid(),nombre,rol:document.getElementById('nc-rol').value||'',mail:document.getElementById('nc-mail').value||'',tel:document.getElementById('nc-tel').value||'',ultimo:today(),friend:document.getElementById('nc-friend').value==='true',log:[]});
+  saveState();closeModal('modal-contacto');if(openCoId===coId)openEmpresa(coId);
+}
+
+function openNextModal(id){const co=state.companies.find(x=>x.id===id);if(!co)return;document.getElementById('mn-id').value=id;document.getElementById('mn-text').value=co.next_action||'';openModal('modal-next');}
+function saveNext(){const id=document.getElementById('mn-id').value;const co=state.companies.find(x=>x.id===id);if(!co)return;co.next_action=document.getElementById('mn-text').value.trim();saveState();closeModal('modal-next');if(openCoId===id)openEmpresa(id);renderEmpresas();}
+
+function exportCSV(){
+  const rows=[['Empresa','Clase','Sector','Ciudad','Contacto','Rol','Mail','Tel','Último contacto','Clave']];
+  state.companies.forEach(co=>{(co.contacts||[]).forEach(ct=>{rows.push([co.name,co.clase,co.sector,co.ciudad,ct.nombre,ct.rol,ct.mail||'',ct.tel||'',ct.ultimo||'',ct.friend?'Sí':'No']);});});
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='cartera_abb_'+today()+'.csv';a.click();
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');if(id==='modal-visita')populateVisitaSelects();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>{m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});});
+
+function ufl(c){document.getElementById('fv-'+c).textContent=document.getElementById('freq-'+c).value+'d';}
+function uw(){
+  const ids=['pipeline','freq','sentiment','conc'];
+  const vals=ids.map(id=>parseInt(document.getElementById('w-'+id).value)||0);
+  const tot=vals.reduce((s,v)=>s+v,0);
+  ids.forEach((id,i)=>{document.getElementById('wv-'+id).textContent=vals[i]+'%';});
+  const tEl=document.getElementById('w-total');tEl.textContent='Total: '+tot+'%'+(tot===100?' ✓':' ✗ — ajustá para llegar a 100');tEl.style.color=tot===100?'var(--ac2)':'var(--ac4)';
+}
+function saveConfig(){
+  state.config.freqA=parseInt(document.getElementById('freq-a').value);state.config.freqB=parseInt(document.getElementById('freq-b').value);state.config.freqC=parseInt(document.getElementById('freq-c').value);state.config.wPipeline=parseInt(document.getElementById('w-pipeline').value);state.config.wFreq=parseInt(document.getElementById('w-freq').value);state.config.wSentiment=parseInt(document.getElementById('w-sentiment').value);state.config.wConc=parseInt(document.getElementById('w-conc').value);state.config.fiscalMonth=parseInt(document.getElementById('fiscal-month').value);
+  saveState();
+  const btn=event.target.closest('button');
+  if(btn){btn.innerHTML='<i class="ti ti-check" style="font-size:16px"></i> Guardado';btn.style.background='var(--ac2)';setTimeout(()=>{btn.innerHTML='<i class="ti ti-device-floppy" style="font-size:16px"></i>Guardar configuración';btn.style.background='var(--ac)';},1800);}
+}
+function loadCfgUI(){
+  document.getElementById('freq-a').value=state.config.freqA;document.getElementById('fv-a').textContent=state.config.freqA+'d';
+  document.getElementById('freq-b').value=state.config.freqB;document.getElementById('fv-b').textContent=state.config.freqB+'d';
+  document.getElementById('freq-c').value=state.config.freqC;document.getElementById('fv-c').textContent=state.config.freqC+'d';
+  document.getElementById('w-pipeline').value=state.config.wPipeline;document.getElementById('wv-pipeline').textContent=state.config.wPipeline+'%';
+  document.getElementById('w-freq').value=state.config.wFreq;document.getElementById('wv-freq').textContent=state.config.wFreq+'%';
+  document.getElementById('w-sentiment').value=state.config.wSentiment;document.getElementById('wv-sentiment').textContent=state.config.wSentiment+'%';
+  document.getElementById('w-conc').value=state.config.wConc;document.getElementById('wv-conc').textContent=state.config.wConc+'%';
+  document.getElementById('fiscal-month').value=state.config.fiscalMonth;
+}
+loadCfgUI();
+renderDashboard();
+</script>
+</body>
+</html>
