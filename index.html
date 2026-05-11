@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM — Cartera ABB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c12;
+  --bg2:#111420;
+  --bg3:#181c2e;
+  --bg4:#1f2438;
+  --bg5:#252c45;
+  --border:#1e2540;
+  --border2:#2d3660;
+  --border3:#3d4880;
+  --text:#dde2f0;
+  --text2:#7a85a0;
+  --text3:#3d4560;
+  --accent:#5b6ef5;
+  --accent-glow:#5b6ef520;
+  --green:#00c896;
+  --green-dim:#00c89618;
+  --amber:#f5a623;
+  --amber-dim:#f5a62318;
+  --red:#f54f4f;
+  --red-dim:#f54f4f18;
+  --blue:#4fa8e8;
+  --blue-dim:#4fa8e818;
+  --font:'Syne',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --radius:10px;
+  --radius-lg:14px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+}
+
+/* ---- LAYOUT ---- */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+/* ---- SIDEBAR ---- */
+.sidebar{
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  padding:1.5rem 1rem;
+  display:flex;
+  flex-direction:column;
+  gap:0.25rem;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.sidebar-logo{
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+  color:var(--text);
+  padding:0.5rem 0.75rem 1.5rem;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.logo-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 10px var(--accent);
+}
+.nav-section{
+  font-size:10px;
+  font-family:var(--mono);
+  letter-spacing:0.12em;
+  color:var(--text3);
+  padding:0.75rem 0.75rem 0.35rem;
+  text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:0.6rem 0.75rem;
+  border-radius:var(--radius);
+  cursor:pointer;
+  font-size:13px;
+  font-weight:500;
+  color:var(--text2);
+  transition:all 0.15s;
+  border:1px solid transparent;
+  text-decoration:none;
+}
+.nav-item i{font-size:16px}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-color:var(--border)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent);border-color:var(--accent)30}
+.nav-badge{margin-left:auto;font-size:10px;font-family:var(--mono);background:var(--red-dim);color:var(--red);padding:1px 6px;border-radius:99px}
+
+/* ---- MAIN ---- */
+.main{padding:2rem;max-width:1100px}
+.page{display:none}
+.page.active{display:block;animation:fadeUp 0.3s ease}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- TOPBAR ---- */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem}
+.page-title{font-size:24px;font-weight:700;letter-spacing:-0.5px}
+.page-sub{font-size:12px;color:var(--text2);margin-top:3px;font-family:var(--mono)}
+
+/* ---- SCORE HERO ---- */
+.score-hero{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:1.75rem;
+  margin-bottom:1.25rem;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:1.5rem;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+.score-hero::before{
+  content:'';
+  position:absolute;
+  top:-40px;right:-40px;
+  width:180px;height:180px;
+  border-radius:50%;
+  background:var(--accent-glow);
+  pointer-events:none;
+}
+.score-kicker{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;color:var(--text3);text-transform:uppercase;margin-bottom:8px}
+.score-number{font-size:64px;font-weight:700;line-height:1;letter-spacing:-2px;font-family:var(--mono)}
+.score-label{font-size:13px;font-weight:500;margin-top:8px;padding:4px 12px;border-radius:99px;display:inline-block}
+.score-desc{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.6;max-width:440px}
+
+.ring-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+.ring-val{font-size:22px;font-weight:700;font-family:var(--mono)}
+.ring-sub{font-size:10px;color:var(--text2);font-family:var(--mono)}
+
+/* ---- PILLARS ---- */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.pillar{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1rem 1.1rem;
+  transition:border-color 0.15s;
+}
+.pillar:hover{border-color:var(--border2)}
+.pillar-kicker{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
+.pillar-val{font-size:28px;font-weight:700;font-family:var(--mono);margin-bottom:6px}
+.pillar-bar-bg{height:3px;background:var(--bg5);border-radius:99px;overflow:hidden}
+.pillar-bar{height:3px;border-radius:99px;transition:width 0.8s cubic-bezier(.4,0,.2,1)}
+.pillar-name{font-size:11px;color:var(--text2);margin-top:6px}
+
+/* ---- CARDS GRID ---- */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1rem 1.1rem;
+}
+.stat-kicker{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;font-family:var(--mono)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* ---- SECTION HEADER ---- */
+.section-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:0.85rem;margin-top:1.5rem;
+}
+.section-title{font-size:11px;font-family:var(--mono);letter-spacing:0.12em;color:var(--text3);text-transform:uppercase}
+.section-count{font-size:10px;font-family:var(--mono);color:var(--text3)}
+
+/* ---- ALERT ROWS ---- */
+.alert-row{
+  background:var(--bg2);border:1px solid #f54f4f25;
+  border-radius:var(--radius-lg);padding:0.85rem 1rem;
+  display:grid;grid-template-columns:36px 1fr auto;
+  align-items:center;gap:12px;
+  margin-bottom:6px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.alert-row:hover{border-color:#f54f4f50;background:var(--bg3)}
+
+/* ---- EMPRESA LIST ---- */
+.empresa-list{display:flex;flex-direction:column;gap:8px}
+.empresa-row{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1rem 1.1rem;
+  cursor:pointer;
+  display:grid;grid-template-columns:40px 1fr auto;
+  align-items:center;gap:14px;
+  transition:all 0.15s;
+}
+.empresa-row:hover{border-color:var(--border2);background:var(--bg3)}
+.empresa-row.alerta{border-color:#f54f4f25}
+.empresa-row.alerta:hover{border-color:#f54f4f55}
+
+/* ---- AVATAR ---- */
+.avatar{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;font-family:var(--mono);
+  flex-shrink:0;letter-spacing:0.5px;
+}
+.av-A{background:#5b6ef515;color:#8898ff;border:1px solid #5b6ef530}
+.av-B{background:#00c89615;color:#00c896;border:1px solid #00c89630}
+.av-C{background:#1f2438;color:var(--text2);border:1px solid var(--border)}
+
+.co-name{font-size:14px;font-weight:600;margin-bottom:3px;letter-spacing:-0.2px}
+.co-meta{font-size:11px;color:var(--text2);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-family:var(--mono)}
+
+.right-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.clase-pill{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:99px;font-weight:500;letter-spacing:0.05em}
+.cp-A{background:#5b6ef515;color:#8898ff;border:1px solid #5b6ef530}
+.cp-B{background:#00c89615;color:#00c896;border:1px solid #00c89630}
+.cp-C{background:#1f2438;color:var(--text2);border:1px solid var(--border)}
+.alerta-chip{font-size:10px;color:var(--red);display:flex;align-items:center;gap:4px;font-family:var(--mono)}
+.sent-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.sd-hot{background:var(--green)}
+.sd-warm{background:var(--amber)}
+.sd-cold{background:var(--red)}
+
+/* ---- TOOLBAR ---- */
+.toolbar{display:flex;gap:8px;margin-bottom:1.25rem}
+.toolbar input{
+  flex:1;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:13px;
+  padding:8px 14px;border-radius:var(--radius);
+  outline:none;transition:border-color 0.15s;
+}
+.toolbar input::placeholder{color:var(--text3)}
+.toolbar input:focus{border-color:var(--border2)}
+.toolbar select{
+  background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  font-family:var(--mono);font-size:12px;padding:8px 12px;
+  border-radius:var(--radius);cursor:pointer;outline:none;
+}
+.toolbar select:focus{border-color:var(--border2)}
+
+/* ---- OVERLAY ---- */
+.overlay-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(5,7,15,0.85);
+  z-index:200;
+  align-items:flex-start;justify-content:center;
+  padding:40px 20px;overflow-y:auto;
+}
+.overlay-backdrop.open{display:flex}
+.overlay-box{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius-lg);width:100%;max-width:660px;
+  padding:1.75rem;position:relative;
+  animation:fadeUp 0.2s ease;
+}
+.overlay-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
+.overlay-title{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.overlay-sub{font-size:12px;color:var(--text2);margin-top:4px;font-family:var(--mono)}
+.close-btn{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  color:var(--text2);padding:6px 9px;cursor:pointer;font-size:16px;
+  transition:all 0.15s;line-height:1;
+}
+.close-btn:hover{border-color:var(--border2);color:var(--text)}
+
+.o-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.o-stat{background:var(--bg3);border-radius:var(--radius);padding:0.8rem 1rem}
+.o-stat-kicker{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.o-stat-val{font-size:17px;font-weight:700;font-family:var(--mono)}
+
+.sub-hdr{font-size:10px;font-family:var(--mono);letter-spacing:0.12em;color:var(--text3);text-transform:uppercase;margin:1.25rem 0 0.6rem}
+
+/* ---- THREADS ---- */
+.thread{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0.75rem 1rem;margin-bottom:6px;
+}
+.thread-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px}
+.thread-name{font-size:13px;font-weight:600;flex:1;min-width:0}
+.t-pill{font-size:10px;padding:2px 8px;border-radius:99px;font-family:var(--mono);flex-shrink:0}
+.t-active{background:var(--green-dim);color:var(--green);border:1px solid #00c89630}
+.t-pending{background:var(--amber-dim);color:var(--amber);border:1px solid #f5a62330}
+.t-closed{background:var(--bg4);color:var(--text2);border:1px solid var(--border)}
+.thread-desc{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ---- CONTACTS ---- */
+.contact-card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0.7rem 1rem;
+  cursor:pointer;display:flex;align-items:center;gap:10px;
+  transition:border-color 0.15s;margin-bottom:5px;
+}
+.contact-card:hover{border-color:var(--border2)}
+.c-av{
+  width:32px;height:32px;border-radius:50%;
+  background:#5b6ef515;color:#8898ff;border:1px solid #5b6ef530;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;font-family:var(--mono);flex-shrink:0;
+}
+.c-av.friend{background:var(--amber-dim);color:var(--amber);border:1px solid #f5a62330}
+.c-name{font-size:13px;font-weight:600}
+.c-role{font-size:11px;color:var(--text2);font-family:var(--mono)}
+.friend-badge{font-size:9px;background:var(--amber-dim);color:var(--amber);border:1px solid #f5a62330;padding:1px 6px;border-radius:99px;font-family:var(--mono);margin-left:6px}
+
+/* ---- SENTIMENT SELECTOR ---- */
+.sent-selector{display:flex;gap:6px;margin-bottom:1.25rem}
+.sent-btn{
+  flex:1;padding:8px 4px;border-radius:8px;
+  border:1px solid var(--border);background:var(--bg3);
+  color:var(--text2);font-family:var(--font);font-size:12px;
+  font-weight:500;cursor:pointer;transition:all 0.2s;
+}
+.sent-btn:hover{border-color:var(--border2);color:var(--text)}
+
+/* ---- CONTACT DETAIL ---- */
+.contact-detail{
+  display:none;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1.25rem;margin-top:6px;
+}
+.contact-detail.open{display:block;animation:fadeUp 0.2s ease}
+.detail-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin-bottom:7px}
+.detail-row i{font-size:15px;color:var(--text3);width:18px}
+.detail-row a{color:var(--blue);text-decoration:none}
+.detail-row a:hover{text-decoration:underline}
+
+.log-item{
+  display:flex;gap:10px;font-size:12px;color:var(--text2);
+  padding:7px 10px;background:var(--bg4);border-radius:8px;
+  margin-bottom:5px;line-height:1.5;
+}
+.log-date{color:var(--text3);flex-shrink:0;font-family:var(--mono);font-size:11px;min-width:78px}
+
+/* ---- CONFIG ---- */
+.config-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem;
+}
+.config-card-title{
+  font-size:13px;font-weight:600;margin-bottom:1rem;
+  display:flex;align-items:center;gap:8px;
+}
+.config-row{display:grid;grid-template-columns:90px 1fr 56px;align-items:center;gap:14px;margin-bottom:12px}
+.config-clase{font-size:12px;font-family:var(--mono);font-weight:500}
+.config-val{font-size:13px;font-family:var(--mono);color:var(--green);text-align:right;font-weight:500}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:4px;background:var(--bg5);border-radius:99px;
+  cursor:pointer;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--accent);cursor:pointer;
+  box-shadow:0 0 8px var(--accent)80;
+  transition:transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border:none;border-radius:50%;
+  background:var(--accent);cursor:pointer;
+}
+
+.weight-row{display:grid;grid-template-columns:1fr 80px 56px;align-items:center;gap:14px;margin-bottom:12px}
+.weight-label{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:7px}
+.weight-label i{font-size:14px;color:var(--text3)}
+.weight-val{font-size:13px;font-family:var(--mono);color:var(--accent);text-align:right;font-weight:500}
+.weight-total{font-size:12px;font-family:var(--mono);margin-top:6px}
+
+.save-btn{
+  background:var(--accent);border:none;color:#fff;
+  font-family:var(--font);font-size:13px;font-weight:600;
+  padding:11px 24px;border-radius:var(--radius);cursor:pointer;
+  width:100%;letter-spacing:0.3px;transition:all 0.15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.save-btn:hover{background:#4a5de0}
+.save-btn:active{transform:scale(0.98)}
+
+.add-btn{
+  display:flex;align-items:center;gap:7px;font-size:12px;font-family:var(--font);
+  color:var(--text2);border:1px dashed var(--border2);border-radius:var(--radius);
+  padding:9px 14px;cursor:pointer;background:none;width:100%;margin-top:6px;
+  transition:all 0.15s;
+}
+.add-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border3)}
+
+select.config-select{
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--mono);font-size:13px;padding:9px 14px;
+  border-radius:var(--radius);cursor:pointer;outline:none;width:100%;
+}
+.hint{font-size:11px;color:var(--text3);margin-top:6px;font-family:var(--mono)}
+
+/* ---- ALERTA BANNER ---- */
+.alerta-banner{
+  background:var(--red-dim);border:1px solid #f54f4f30;
+  border-radius:var(--radius);padding:9px 14px;margin-bottom:1.25rem;
+  font-size:12px;color:var(--red);display:flex;align-items:center;gap:8px;
+}
+
+/* ---- OBJ BOX ---- */
+.obj-box{
+  background:var(--bg3);border-radius:var(--radius);
+  padding:10px 14px;margin-bottom:0.5rem;font-size:12px;
+  color:var(--text2);line-height:1.6;border-left:2px solid var(--accent);
+}
+.obj-box strong{color:var(--text);display:block;margin-bottom:3px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;font-family:var(--mono)}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  .cards-3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-dot"></div>
+    ABB CRM
+  </div>
+  <div class="nav-section">General</div>
+  <a class="nav-item active" onclick="showPage('dashboard',this)">
+    <i class="ti ti-layout-dashboard"></i> Dashboard
+  </a>
+  <a class="nav-item" onclick="showPage('empresas',this)">
+    <i class="ti ti-building"></i> Empresas
+    <span class="nav-badge" id="sidebar-alertas">0</span>
+  </a>
+  <div class="nav-section">Sistema</div>
+  <a class="nav-item" onclick="showPage('config',this)">
+    <i class="ti ti-settings"></i> Configuración
+  </a>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="page-dashboard" class="page active">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" id="dash-date"></div>
+    </div>
+  </div>
+
+  <div class="score-hero">
+    <div>
+      <div class="score-kicker">Score general · vendedor</div>
+      <div class="score-number" id="score-big">—</div>
+      <div id="score-label" class="score-label"></div>
+      <div class="score-desc" id="score-desc"></div>
+    </div>
+    <div class="ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#1f2438" stroke-width="10"/>
+        <circle id="ring-arc" cx="60" cy="60" r="50" fill="none"
+          stroke="#5b6ef5" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="314 314" stroke-dashoffset="314"
+          style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1),stroke 0.5s"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-val" id="ring-val">—</div>
+        <div class="ring-sub">/ 100</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pillars" id="pillars-row"></div>
+
+  <div class="section-hdr">
+    <div class="section-title">Alertas activas</div>
+    <div class="section-count" id="alert-count"></div>
+  </div>
+  <div id="alerts-section"></div>
+
+  <div class="section-hdr" style="margin-top:1.5rem">
+    <div class="section-title">Resumen de cartera</div>
+  </div>
+  <div class="cards-3" id="portfolio-cards"></div>
+</div>
+
+<!-- ===== EMPRESAS ===== -->
+<div id="page-empresas" class="page">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Empresas</div>
+      <div class="page-sub">Cartera activa · Oil & Gas · Gas & Distribución</div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="search-inp" placeholder="Buscar empresa o sector..." oninput="renderEmpresas()">
+    <select id="sort-sel" onchange="renderEmpresas()">
+      <option value="urgencia">Ordenar: urgencia</option>
+      <option value="clase">Clase A → C</option>
+      <option value="nombre">Nombre A-Z</option>
+      <option value="ultimo">Último contacto</option>
+    </select>
+  </div>
+  <div class="empresa-list" id="empresa-list"></div>
+</div>
+
+<!-- ===== CONFIG ===== -->
+<div id="page-config" class="page">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Configuración</div>
+      <div class="page-sub">Personalizá el sistema según tu forma de trabajar</div>
+    </div>
+  </div>
+
+  <div class="config-card">
+    <div class="config-card-title"><i class="ti ti-clock" style="color:var(--accent);font-size:17px"></i> Frecuencia de contacto por clase</div>
+    <div class="config-row">
+      <span class="config-clase" style="color:#8898ff">Clase A</span>
+      <input type="range" min="3" max="60" step="1" id="freq-a" value="15" oninput="updateFreqLabel('a')">
+      <span class="config-val" id="freq-a-val">15d</span>
+    </div>
+    <div class="config-row">
+      <span class="config-clase" style="color:var(--green)">Clase B</span>
+      <input type="range" min="7" max="90" step="1" id="freq-b" value="30" oninput="updateFreqLabel('b')">
+      <span class="config-val" id="freq-b-val">30d</span>
+    </div>
+    <div class="config-row">
+      <span class="config-clase" style="color:var(--text2)">Clase C</span>
+      <input type="range" min="15" max="180" step="1" id="freq-c" value="60" oninput="updateFreqLabel('c')">
+      <span class="config-val" id="freq-c-val">60d</span>
+    </div>
+    <p class="hint">Clientes que superen estos días sin contacto aparecen en rojo.</p>
+  </div>
+
+  <div class="config-card">
+    <div class="config-card-title"><i class="ti ti-adjustments-horizontal" style="color:var(--green);font-size:17px"></i> Ponderación del score de vendedor</div>
+    <p class="hint" style="margin-bottom:1rem">Suma debe dar 100. Ajustá según lo que más te importe.</p>
+    <div class="weight-row">
+      <span class="weight-label"><i class="ti ti-chart-bar"></i>Pipeline vs ventas</span>
+      <input type="range" min="5" max="60" step="5" id="w-pipeline" value="35" oninput="updateWeights()">
+      <span class="weight-val" id="wv-pipeline">35%</span>
+    </div>
+    <div class="weight-row">
+      <span class="weight-label"><i class="ti ti-calendar-check"></i>Frecuencia visitas</span>
+      <input type="range" min="5" max="60" step="5" id="w-freq" value="30" oninput="updateWeights()">
+      <span class="weight-val" id="wv-freq">30%</span>
+    </div>
+    <div class="weight-row">
+      <span class="weight-label"><i class="ti ti-mood-smile"></i>Sentiment promedio</span>
+      <input type="range" min="5" max="60" step="5" id="w-sentiment" value="20" oninput="updateWeights()">
+      <span class="weight-val" id="wv-sentiment">20%</span>
+    </div>
+    <div class="weight-row">
+      <span class="weight-label"><i class="ti ti-git-branch"></i>Concentración cartera</span>
+      <input type="range" min="5" max="40" step="5" id="w-conc" value="15" oninput="updateWeights()">
+      <span class="weight-val" id="wv-conc">15%</span>
+    </div>
+    <div class="weight-total" id="weight-total" style="color:var(--green)">Total: 100% ✓</div>
+  </div>
+
+  <div class="config-card">
+    <div class="config-card-title"><i class="ti ti-calendar" style="color:var(--amber);font-size:17px"></i> Mes de inicio del año fiscal</div>
+    <select class="config-select" id="fiscal-month">
+      <option value="1">Enero</option><option value="2">Febrero</option>
+      <option value="3">Marzo</option><option value="4">Abril</option>
+      <option value="5">Mayo</option><option value="6">Junio</option>
+      <option value="7">Julio</option><option value="8">Agosto</option>
+      <option value="9">Septiembre</option><option value="10">Octubre</option>
+      <option value="11">Noviembre</option><option value="12">Diciembre</option>
+    </select>
+    <p class="hint" style="margin-top:8px">Usado para calcular el avance esperado de pipeline según la etapa del año.</p>
+  </div>
+
+  <button class="save-btn" onclick="saveConfig()">
+    <i class="ti ti-device-floppy" style="font-size:16px"></i>
+    Guardar configuración
+  </button>
+</div>
+
+</main>
+</div>
+
+<!-- OVERLAY EMPRESA -->
+<div class="overlay-backdrop" id="co-overlay">
+  <div class="overlay-box" id="co-overlay-inner"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SK = 'crm_abb_v1';
+
+const DEFAULT_DATA = {
+  config: { freqA:15, freqB:30, freqC:60, wPipeline:35, wFreq:30, wSentiment:20, wConc:15, fiscalMonth:1 },
+  companies: [
+    {
+      id:'metrogas', name:'Metrogas', clase:'A',
+      sector:'Gas · Distribución', ciudad:'Buenos Aires',
+      vendido:0, proyectado:0,
+      intereses_empresa:'Telemetría red distribución, cromatografía, instrumentación general, relevamiento de fugas',
+      intereses_mios:'Avanzar proyecto XIO con Bergami, visita con cromatógrafo a Veiga, contactar compras (Jonathan Fabrega)',
+      ultimo_contacto:'2026-02-13', sentiment:2,
+      threads:[
+        {id:'t1',nombre:'Proyecto telemetría / XIO con Bergami',estado:'active',
+         desc:'Agustín Bergami — Supervisor de Regulación. Proyecto de modernizar red de gas con telemetría y control remoto. XIO: Local Host VPN, switch, 4 puertos ethernet, hasta 22 módulos TFIO, 12-24V, 1.5W. Reunión 13/02. Pendiente: propuesta formal.'},
+        {id:'t2',nombre:'Visita con cromatógrafo a Veiga',estado:'pending',
+         desc:'Fernando Veiga (Lab Calidad de Gas). Visita pendiente para presentar cromatógrafo. Coordinar fecha.'},
+        {id:'t3',nombre:'Contactar área de compras',estado:'pending',
+         desc:'Jonathan Fabrega en Compras. Nota: "ellos no ven la parte comercial". Confirmar rol y canal correcto.'}
+      ],
+      contacts:[
+        {id:'c1',nombre:'Hernán Letcher',rol:'Instrumentación',mail:'hletcher@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:['2026-01-13 · Primer contacto registrado en OneNote.']},
+        {id:'c2',nombre:'Guillermo Zavala',rol:'Instrumentación',mail:'gzavala@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c3',nombre:'Germán Suchan',rol:'Instrumentación',mail:'gsuchan@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c4',nombre:'Agustín Alcorta',rol:'Relevamiento de Fuga',mail:'oalcorta@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c5',nombre:'Osmar Andrioli',rol:'Relevamiento de Fuga',mail:'oandriol@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c6',nombre:'Leonardo Fama',rol:'Relevamiento de Fuga',mail:'lfama@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c7',nombre:'Ariel Palacio Campo',rol:'Lab Calidad de Gas',mail:'lpalacio@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c8',nombre:'Rodrigo Fanuele',rol:'Lab Calidad de Gas',mail:'rfanuele@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c9',nombre:'Fernando Veiga',rol:'Lab Calidad de Gas — objetivo cromatógrafo',mail:'fveiga@metrogas.com.ar',tel:'',ultimo:'2026-01-16',friend:false,log:['2026-01-16 · Identificado para visita con cromatógrafo.']},
+        {id:'c10',nombre:'Damián Cocherari',rol:'Lab Calidad de Gas',mail:'dcochera@metrogas.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c11',nombre:'Jonathan Fabrega',rol:'Compras',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:['2026-01-13 · Nota: no ven la parte comercial directamente.']},
+        {id:'c12',nombre:'Agustín Bergami',rol:'Supervisor de Regulación',mail:'',tel:'',ultimo:'2026-02-13',friend:false,log:['2026-02-13 · Reunión con Manuel Curcio. Proyecto telemetría XIO. Interesado en modernizar red.']},
+        {id:'c13',nombre:'Manuel Curcio',rol:'Metrogas',mail:'',tel:'',ultimo:'2026-02-13',friend:false,log:['2026-02-13 · Reunión junto con Bergami sobre proyecto XIO telemetría.']}
+      ]
+    },
+    {
+      id:'cgc', name:'CGC', clase:'A',
+      sector:'Oil & Gas · Upstream / Downstream', ciudad:'Bs As / Neuquén / Río Gallegos',
+      vendido:0, proyectado:0,
+      intereses_empresa:'Cromatografía fiscal, instrumentación de campo, proyectos Neuquén y Río Gallegos',
+      intereses_mios:'Avanzar PM Fiscal Río Gallegos (Sensi/cromatógrafo), fortalecer relación post-reunión 2/2/26',
+      ultimo_contacto:'2026-02-02', sentiment:2,
+      threads:[
+        {id:'t4',nombre:'PM Fiscal Río Gallegos — cromatógrafo Sensi',estado:'active',
+         desc:'Reunión con Cristian Perez (Sensi) 2/2/26. PM Fiscal a TGS. Homologados en TGS (gran punto). Peso: 50 kg. Web Server embebido para verificación remota. Bombas 1 año vida útil (3 bombas = 3 años sin recambio). Diego Iacono tiró contactos de Comodoro y Río Gallegos.'},
+        {id:'t5',nombre:'Proyectos Neuquén — Marcos Romero',estado:'pending',
+         desc:'Marcos Romero es Gerente de Proyectos Neuquén. Pendiente: identificar oportunidades activas en la zona.'},
+        {id:'t6',nombre:'Compras Bs As — seguimiento',estado:'pending',
+         desc:'Pablo Suárez y Mariano Musacchio son analistas de compras en Bs As. Patricia Díaz es Gerente de Compras. Jhender Meneses es Supervisor Operaciones/Compras.'}
+      ],
+      contacts:[
+        {id:'c14',nombre:'Pablo Suárez',rol:'Analista de Compras Bs As',mail:'pablo_suarez@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c15',nombre:'Marcos Romero',rol:'Gerente de Proyectos Neuquén',mail:'Marcos_Romero@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c16',nombre:'Mariano Musacchio',rol:'Analista de Compras Bs As',mail:'mariano_musacchio@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c17',nombre:'Jhender Meneses',rol:'Supervisor Operaciones/Compras',mail:'Jhender_Meneses@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c18',nombre:'Patricia Díaz',rol:'Gerente de Compras',mail:'Patricia_diaz@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c19',nombre:'Diego Iacono',rol:'Líder Almacenamiento Río Gallegos',mail:'',tel:'',ultimo:'2026-02-02',friend:false,log:['2026-02-02 · Reunión Sensi: tiró contactos de Comodoro y Río Gallegos.']},
+        {id:'c20',nombre:'Diego Herrera',rol:'CGC',mail:'Diego_Herrera@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c21',nombre:'Jerónimo Figueroa',rol:'CGC',mail:'jeronimo_figueroa@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c22',nombre:'Hugo Troggu',rol:'CGC',mail:'Hugo_Troggu@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c23',nombre:'Nancy Rementeria',rol:'CGC',mail:'Nancy_Rementeria@cgc.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+      ]
+    },
+    {
+      id:'ypf', name:'YPF', clase:'A',
+      sector:'Oil & Gas · Refinería Ensenada', ciudad:'Ensenada / La Plata',
+      vendido:0, proyectado:0,
+      intereses_empresa:'AM materiales ABB, analizadores, instrumentos Ensenada, compras transversales',
+      intereses_mios:'Sostener AM vigente (ítems a cambiar de rango), ampliar relación con Mantenimiento Analítica',
+      ultimo_contacto:'2026-01-16', sentiment:2,
+      threads:[
+        {id:'t7',nombre:'Revisión AM Cableado — cambios de rango',estado:'active',
+         desc:'Ítems pendientes: Item 5→rango K, Item 9→rango M, Item 10→rango H, Item 15→rango L, Item 16→rango T. Gestionar con Melina Pavon (responsable AM materiales ABB).'},
+        {id:'t8',nombre:'Relación Mantenimiento Analítica Ensenada',estado:'pending',
+         desc:'Gustavo González — Supervisor Instrumentos Analizadores Ensenada. Javier Pachamé — Gerencia Mant Instrumentos. Fortalecer vínculo y detectar necesidades técnicas.'}
+      ],
+      contacts:[
+        {id:'c24',nombre:'Melina Pavon',rol:'Analista Compras — AM materiales ABB',mail:'melina.l.pavon@ypf.com',tel:'+54 221 442-8364',ultimo:'2026-01-16',friend:false,log:['2026-01-16 · Revisión AM cableado, cambios de rango pendientes.']},
+        {id:'c25',nombre:'Julieta Gauna',rol:'Responsable Compras Transversales',mail:'Julieta.gauna@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c26',nombre:'Noelia Longo',rol:'Compras (reporta a Gauna)',mail:'Noelia.d.longo@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c27',nombre:'Julián Loyola',rol:'Compras (reporta a Gauna)',mail:'Julian.loyola@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c28',nombre:'Constanza Aste',rol:'Compras (reporta a Gauna)',mail:'constanza.aste@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c29',nombre:'Gustavo González',rol:'Supervisor Instrumentos Analizadores Ensenada',mail:'gustavo.gonzalez@ypf.com',tel:'+54 221 4424569',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c30',nombre:'Marcos Pradas',rol:'YPF Ensenada',mail:'marcos.pradas@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c31',nombre:'Rubén Berho',rol:'YPF Ensenada',mail:'ruben.berho@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c32',nombre:'Javier Pachamé',rol:'Gerencia Mantenimiento Instrumentos Ensenada',mail:'javier.pachame@ypf.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c33',nombre:'Juan F. Porta',rol:'Ingeniería / Usuarios Instrumentación',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c34',nombre:'Juan Pablo Sellant',rol:'Ingeniería / Usuarios Instrumentación',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+      ]
+    },
+    {
+      id:'axion', name:'Axion / PAE', clase:'A',
+      sector:'Oil & Gas · Refinería Campana', ciudad:'Campana / Neuquén',
+      vendido:0, proyectado:0,
+      intereses_empresa:'Cromatografía (Shelter 3), wireless Hart ISA100, reemplazo PGC5000, AM Servicios',
+      intereses_mios:'Recuperar OC Shelter 3, proponer Try&Buy Wireless Hart, revisar AM Servicios, capacitación analítica',
+      ultimo_contacto:'2026-01-05', sentiment:2,
+      threads:[
+        {id:'t9',nombre:'Proyecto Shelter 3 — cromatógrafos Butano/Propano',estado:'active',
+         desc:'Primera visita Campana 26/11/25. Mouriño, Melisa Prost y Horacio Terpin (ABB). 2 cromas Butano + 2 cromas Propano necesarios. Acción: recorrida de planta con Guillermo Gamaleri e Ignacio Macca para evaluar estado y definir upgrade/reparación/calibración.'},
+        {id:'t10',nombre:'Try & Buy Wireless Hart ISA100',estado:'pending',
+         desc:'Tienen cientos de wireless ISA 100 instalados. Oportunidad de proponer Try & Buy Wireless Hart. Seguimiento pendiente.'},
+        {id:'t11',nombre:'Reemplazo 3 PGC5000',estado:'pending',
+         desc:'Hay 3 PGC5000 a reemplazar. Lo sigue Octavio Santanatoglia. Retomar contacto.'},
+        {id:'t12',nombre:'AM Servicios — revisión y ampliación',estado:'pending',
+         desc:'AM en negociación. Asignar tareas a ítems existentes o sumar líneas de mantenimiento preventivo/demanda.'},
+        {id:'t13',nombre:'Capacitación personal analítica PAE',estado:'pending',
+         desc:'Propuesto en reunión Campana: capacitación personal de Analítica sobre equipos ABB.'}
+      ],
+      contacts:[
+        {id:'c35',nombre:'Diego Mouriño',rol:'Engineering Vice President',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:['2026-01-05 · Primera visita Campana. Participó en reunión inicial Shelter 3.']},
+        {id:'c36',nombre:'Melisa Prost',rol:'Futura responsable Refinería Campana',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:['2026-01-05 · Primera visita Campana. Interlocutora clave a futuro.']},
+        {id:'c37',nombre:'Javier Mascheroni',rol:'Gerente de Activos',mail:'',tel:'+5493489632165',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c38',nombre:'Ernesto Lapadula',rol:'Mantenimiento y Confiabilidad',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c39',nombre:'Maximiliano Cabral',rol:'Confiabilidad (Ex Bunge)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c40',nombre:'Diego Caironi',rol:'Mantenimiento (amigo de Diego Cast)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c41',nombre:'Camila Schachmann',rol:'Compradora AM (PAE)',mail:'CSchachmann@panenergy.com',tel:'+5491166967388',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c42',nombre:'Alexis Corfias',rol:'Gerente de Compras (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c43',nombre:'Orlando Chavez',rol:'Comprador Axion (PAE)',mail:'OChavez@panenergy.com',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c44',nombre:'Mayra Gargano',rol:'Compradora Axion — P&SCM Refining',mail:'MGargano@pan-energy.com',tel:'+5403489360357',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c45',nombre:'Federico Epstein',rol:'PM de SAO (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c46',nombre:'Pablo Duraschi',rol:'Gerente de Proyectos Neuquén (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]},
+        {id:'c47',nombre:'Gerardo Doria',rol:'Proyectos Neuquén (PAE)',mail:'',tel:'',ultimo:'2026-01-05',friend:false,log:[]}
+      ]
+    },
+    {
+      id:'raizen', name:'Raizen (Shell)', clase:'A',
+      sector:'Oil & Gas · Refinería Sierras Blancas', ciudad:'Luján de Cuyo / Bs As',
+      vendido:0, proyectado:0,
+      intereses_empresa:'Instrumentación analítica, proyecto FCCU, mantenimiento instrumentos',
+      intereses_mios:'Aprovechar relaciones de confianza (Di Florio y Fuentes), avanzar con proyectos post-FCCU',
+      ultimo_contacto:'2026-01-13', sentiment:2,
+      threads:[
+        {id:'t14',nombre:'Proyecto FCCU — instrumentos',estado:'pending',
+         desc:'Esteban Knoll y Pablo Bibiloni tenían a cargo la parte FCCU. Sofía Benavides lideraba instrumentos. Pendiente: retomar contacto para entender estado actual del proyecto.'},
+        {id:'t15',nombre:'Mantenimiento Analítica — Mariano Noli',estado:'pending',
+         desc:'Mariano Noli trabaja en el equipo de Hernán, parte de confiabilidad. Federico Fuentes también. Aprovechar relación de confianza con Fuentes para identificar necesidades.'},
+        {id:'t16',nombre:'Proyectos — Di Lisio, Olcese, Ochoa',estado:'pending',
+         desc:'Sebastián Olcese, Martín Di Lisio y Diego Ochoa en proyectos. Di Florio (amigo) puede ser puerta de entrada.'}
+      ],
+      contacts:[
+        {id:'c48',nombre:'Hernán Di Florio',rol:'Confiabilidad / Referente técnico',mail:'hernan.diflorio@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:true,log:['2026-01-13 · Contacto de confianza — "un amigo que estará feliz de vernos".']},
+        {id:'c49',nombre:'Federico Fuentes',rol:'Confiabilidad',mail:'federico.fuentes@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:true,log:['2026-01-13 · Contacto de confianza — "otro amigo".']},
+        {id:'c50',nombre:'Sebastián Olcese',rol:'Proyectos',mail:'Sebastian.Olcese@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c51',nombre:'Diego Ochoa Encinas',rol:'Proyectos',mail:'D.OchoaEncinas@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c52',nombre:'Martín Di Lisio',rol:'Proyectos',mail:'martin.dilisio@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c53',nombre:'Mariano Noli',rol:'Confiabilidad (equipo Hernán)',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c54',nombre:'Leandro López',rol:'Mantenimiento Analítica',mail:'leandro.lopez@raizen.com.ar',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c55',nombre:'Fabián Badin',rol:'Compras',mail:'fabian.badin@proveedoresraizen.com',tel:'',ultimo:'2026-01-13',friend:false,log:[]},
+        {id:'c56',nombre:'Pablo Castañeda',rol:'Jefe Mant Instrumentos Sierras Blancas',mail:'',tel:'',ultimo:'2026-01-13',friend:false,log:[]}
+      ]
+    }
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+function loadState(){
+  try{ const r=localStorage.getItem(SK); if(r) return JSON.parse(r); }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveState(){ try{ localStorage.setItem(SK,JSON.stringify(state)); }catch(e){} }
+
+let state = loadState();
+let openCoId = null;
+let openCtId = null;
+
+// ============================================================
+// UTILS
+// ============================================================
+function daysSince(d){ if(!d) return 9999; return Math.floor((new Date()-new Date(d))/86400000); }
+function fmtDate(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'2-digit'}); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function getFreq(clase){
+  const c=state.config;
+  return clase==='A'?c.freqA : clase==='B'?c.freqB : c.freqC;
+}
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+
+// ============================================================
+// SCORE
+// ============================================================
+function calcScore(){
+  const c=state.config, cos=state.companies, now=new Date();
+  const fiscalStart=new Date(now.getFullYear(),c.fiscalMonth-1,1);
+  if(fiscalStart>now) fiscalStart.setFullYear(now.getFullYear()-1);
+  const yearDays=(new Date(fiscalStart.getFullYear()+1,c.fiscalMonth-1,1)-fiscalStart)/86400000;
+  const elapsed=(now-fiscalStart)/86400000;
+  const progress=clamp(elapsed/yearDays,0.01,1);
+  const totalVendido=cos.reduce((s,x)=>s+(x.vendido||0),0);
+  const totalProy=cos.reduce((s,x)=>s+(x.proyectado||0),0);
+  let pipelineScore=68;
+  if(totalProy>0){ const exp=totalProy*progress; pipelineScore=clamp(Math.round((totalVendido/exp)*100),0,100); }
+  let freqHits=0;
+  cos.forEach(co=>{
+    const freq=getFreq(co.clase), days=daysSince(co.ultimo_contacto);
+    if(days<=freq) freqHits++;
+    else if(days<=freq*1.5) freqHits+=0.5;
+  });
+  const freqScore=clamp(Math.round((freqHits/Math.max(cos.length,1))*100),0,100);
+  const sentMap={0:20,1:50,2:85,3:100};
+  const sentAvg=cos.reduce((s,x)=>s+(sentMap[x.sentiment]||50),0)/Math.max(cos.length,1);
+  const sentScore=clamp(Math.round(sentAvg),0,100);
+  const totalV=totalVendido||1;
+  const maxShare=Math.max(...cos.map(x=>(x.vendido||0)/totalV));
+  const concScore=totalVendido===0?72:clamp(Math.round((1-maxShare)*100+20),0,100);
+  const wp=c.wPipeline/100,wf=c.wFreq/100,ws=c.wSentiment/100,wc=c.wConc/100;
+  const total=Math.round(pipelineScore*wp+freqScore*wf+sentScore*ws+concScore*wc);
+  return{total:clamp(total,0,100),pipelineScore,freqScore,sentScore,concScore,progress,totalVendido,totalProy};
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='empresas') renderEmpresas();
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const s=calcScore(), t=s.total;
+  const col=t>=75?'#00c896':t>=55?'#f5a623':'#f54f4f';
+  const label=t>=75?'Excelente rendimiento':t>=60?'Buen ritmo':t>=45?'Hay áreas a mejorar':'Requiere atención';
+
+  document.getElementById('score-big').textContent=t;
+  document.getElementById('score-big').style.color=col;
+  document.getElementById('ring-val').textContent=t;
+  document.getElementById('ring-val').style.color=col;
+  const arc=document.getElementById('ring-arc');
+  arc.style.strokeDashoffset=Math.round(314*(1-t/100));
+  arc.style.stroke=col;
+
+  const tagEl=document.getElementById('score-label');
+  tagEl.textContent=label;
+  tagEl.style.background=col+'18';
+  tagEl.style.color=col;
+  tagEl.style.border=`1px solid ${col}40`;
+
+  document.getElementById('score-desc').textContent=
+    `Año fiscal al ${Math.round(s.progress*100)}% de avance. Frecuencia de visitas: ${s.freqScore}/100. Sentiment promedio cartera: ${s.sentScore}/100.`;
+
+  const now=new Date();
+  document.getElementById('dash-date').textContent=
+    now.toLocaleDateString('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('pillars-row').innerHTML=[
+    {label:'Pipeline vs meta',val:s.pipelineScore,col:'#5b6ef5',name:'pipeline'},
+    {label:'Frecuencia visitas',val:s.freqScore,col:'#00c896',name:'freq'},
+    {label:'Sentiment cartera',val:s.sentScore,col:'#f5a623',name:'sent'},
+    {label:'Concentración',val:s.concScore,col:'#4fa8e8',name:'conc'},
+  ].map(p=>`<div class="pillar">
+    <div class="pillar-kicker">${p.label}</div>
+    <div class="pillar-val" style="color:${p.col}">${p.val}</div>
+    <div class="pillar-bar-bg"><div class="pillar-bar" style="width:${p.val}%;background:${p.col}"></div></div>
+    <div class="pillar-name">${p.val>=80?'Muy bien':p.val>=60?'OK':p.val>=40?'A mejorar':'Crítico'}</div>
+  </div>`).join('');
+
+  const alerts=state.companies.filter(c=>daysSince(c.ultimo_contacto)>getFreq(c.clase));
+  document.getElementById('sidebar-alertas').textContent=alerts.length||'';
+  document.getElementById('sidebar-alertas').style.display=alerts.length?'':'none';
+  document.getElementById('alert-count').textContent=`${alerts.length} empresa${alerts.length!==1?'s':''} fuera de frecuencia`;
+
+  document.getElementById('alerts-section').innerHTML=alerts.length===0
+    ?`<div style="font-size:12px;color:var(--text3);padding:10px 0;font-family:var(--mono)">— Sin alertas activas. Buena frecuencia de contacto.</div>`
+    :alerts.map(a=>{
+      const d=daysSince(a.ultimo_contacto),f=getFreq(a.clase);
+      return `<div class="alert-row" onclick="goToEmpresa('${a.id}')">
+        <div class="avatar av-${a.clase}">${a.name.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="co-name">${a.name}</div>
+          <div class="co-meta">${a.sector} · ${a.ciudad}</div>
+        </div>
+        <div class="alerta-chip"><i class="ti ti-alert-triangle" style="font-size:14px"></i>${d}d sin contacto (+${d-f}d sobre límite)</div>
+      </div>`;
+    }).join('');
+
+  const totalV=state.companies.reduce((s,c)=>s+(c.vendido||0),0);
+  const totalP=state.companies.reduce((s,c)=>s+(c.proyectado||0),0);
+  const totalT=state.companies.reduce((s,c)=>s+(c.threads||[]).filter(t=>t.estado!=='closed').length,0);
+  const totalC=state.companies.reduce((s,c)=>s+(c.contacts||[]).length,0);
+  document.getElementById('portfolio-cards').innerHTML=[
+    {kicker:'Clientes en cartera',val:state.companies.length,sub:'empresas activas',col:'var(--accent)'},
+    {kicker:'Hilos abiertos',val:totalT,sub:'proyectos y seguimientos',col:'var(--amber)'},
+    {kicker:'Contactos mapeados',val:totalC,sub:'personas registradas',col:'var(--green)'},
+  ].map(m=>`<div class="stat-card">
+    <div class="stat-kicker">${m.kicker}</div>
+    <div class="stat-val" style="color:${m.col}">${m.val}</div>
+    <div class="stat-sub">${m.sub}</div>
+  </div>`).join('');
+}
+
+// ============================================================
+// EMPRESAS
+// ============================================================
+function renderEmpresas(){
+  const q=(document.getElementById('search-inp')||{value:''}).value.toLowerCase();
+  const sort=(document.getElementById('sort-sel')||{value:'urgencia'}).value;
+  let list=state.companies.filter(c=>c.name.toLowerCase().includes(q)||c.sector.toLowerCase().includes(q)||c.ciudad.toLowerCase().includes(q));
+  if(sort==='urgencia') list.sort((a,b)=>(daysSince(b.ultimo_contacto)*(b.clase==='A'?3:2))-(daysSince(a.ultimo_contacto)*(a.clase==='A'?3:2)));
+  else if(sort==='clase') list.sort((a,b)=>a.clase.localeCompare(b.clase));
+  else if(sort==='nombre') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='ultimo') list.sort((a,b)=>new Date(a.ultimo_contacto)-new Date(b.ultimo_contacto));
+
+  const sentLabel={0:'frío',1:'tibio',2:'caliente',3:'muy caliente'};
+  const sentDot={0:'sd-cold',1:'sd-warm',2:'sd-hot',3:'sd-hot'};
+
+  document.getElementById('empresa-list').innerHTML=list.map(c=>{
+    const days=daysSince(c.ultimo_contacto),freq=getFreq(c.clase),isAlert=days>freq;
+    const threads=(c.threads||[]).filter(t=>t.estado!=='closed').length;
+    return `<div class="empresa-row${isAlert?' alerta':''}" onclick="openEmpresa('${c.id}')">
+      <div class="avatar av-${c.clase}">${c.name.slice(0,2).toUpperCase()}</div>
+      <div>
+        <div class="co-name">${c.name}</div>
+        <div class="co-meta">
+          <span>${c.sector}</span>
+          <span style="color:var(--text3)">·</span>
+          <span><span class="sent-dot ${sentDot[c.sentiment||0]}"></span>${sentLabel[c.sentiment||0]}</span>
+          <span style="color:var(--text3)">·</span>
+          <span>${threads} hilo${threads!==1?'s':''}</span>
+          <span style="color:var(--text3)">·</span>
+          <span>${(c.contacts||[]).length} contactos</span>
+        </div>
+      </div>
+      <div class="right-col">
+        <span class="clase-pill cp-${c.clase}">Clase ${c.clase}</span>
+        ${isAlert
+          ?`<span class="alerta-chip"><i class="ti ti-alert-triangle" style="font-size:12px"></i>${days}d</span>`
+          :`<span style="font-size:11px;color:var(--text2);font-family:var(--mono)">${fmtDate(c.ultimo_contacto)}</span>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function goToEmpresa(id){
+  showPage('empresas', document.querySelectorAll('.nav-item')[1]);
+  setTimeout(()=>openEmpresa(id),100);
+}
+
+// ============================================================
+// OVERLAY EMPRESA
+// ============================================================
+function openEmpresa(id){
+  openCoId=id;
+  const c=state.companies.find(x=>x.id===id); if(!c) return;
+  const days=daysSince(c.ultimo_contacto),freq=getFreq(c.clase),isAlert=days>freq;
+  const sentLabel={0:'frío',1:'tibio',2:'caliente',3:'muy caliente'};
+  const sentColor={0:'#f54f4f',1:'#f5a623',2:'#00c896',3:'#00ff99'};
+
+  const threadsHTML=(c.threads||[]).map(t=>`
+    <div class="thread">
+      <div class="thread-top">
+        <span class="thread-name">${t.nombre}</span>
+        <span class="t-pill ${t.estado==='active'?'t-active':t.estado==='pending'?'t-pending':'t-closed'}">${t.estado==='active'?'activo':t.estado==='pending'?'pendiente':'cerrado'}</span>
+      </div>
+      <div class="thread-desc">${t.desc}</div>
+    </div>`).join('');
+
+  const contactsHTML=(c.contacts||[]).map(ct=>`
+    <div class="contact-card" onclick="openContacto('${ct.id}');event.stopPropagation()">
+      <div class="c-av${ct.friend?' friend':''}">${initials(ct.nombre)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="c-name">${ct.nombre}${ct.friend?`<span class="friend-badge">clave</span>`:''}</div>
+        <div class="c-role">${ct.rol}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">${ct.mail?'✉':''}</div>
+    </div>`).join('');
+
+  document.getElementById('co-overlay-inner').innerHTML=`
+    <div class="overlay-hdr">
+      <div>
+        <div class="overlay-title">${c.name}</div>
+        <div class="overlay-sub">${c.sector} · ${c.ciudad} · Clase ${c.clase}</div>
+      </div>
+      <button class="close-btn" onclick="closeEmpresa()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+
+    ${isAlert?`<div class="alerta-banner"><i class="ti ti-alert-triangle" style="font-size:15px"></i>Sin contacto hace ${days} días — límite clase ${c.clase}: ${freq} días</div>`:''}
+
+    <div class="o-stats">
+      <div class="o-stat">
+        <div class="o-stat-kicker">Último contacto</div>
+        <div class="o-stat-val" style="font-size:14px;color:${isAlert?'var(--red)':'var(--text)'}">${fmtDate(c.ultimo_contacto)}</div>
+      </div>
+      <div class="o-stat">
+        <div class="o-stat-kicker">Hilos abiertos</div>
+        <div class="o-stat-val" style="color:var(--amber)">${(c.threads||[]).filter(t=>t.estado!=='closed').length}</div>
+      </div>
+      <div class="o-stat">
+        <div class="o-stat-kicker">Contactos</div>
+        <div class="o-stat-val" style="color:var(--blue)">${(c.contacts||[]).length}</div>
+      </div>
+    </div>
+
+    <div class="sub-hdr">Sentiment del cliente</div>
+    <div class="sent-selector">
+      ${[0,1,2,3].map(s=>`<button class="sent-btn" onclick="setSentiment('${c.id}',${s})"
+        style="border-color:${c.sentiment===s?sentColor[s]:'var(--border)'};background:${c.sentiment===s?sentColor[s]+'18':'var(--bg3)'};color:${c.sentiment===s?sentColor[s]:'var(--text2)'}">
+        ${sentLabel[s]}
+      </button>`).join('')}
+    </div>
+
+    <div class="obj-box">
+      <strong>Intereses de la empresa</strong>${c.intereses_empresa}
+    </div>
+    <div class="obj-box" style="border-left-color:var(--green)">
+      <strong>Mis objetivos con esta cuenta</strong>${c.intereses_mios}
+    </div>
+
+    <div class="sub-hdr">Hilos abiertos · ${(c.threads||[]).length}</div>
+    ${threadsHTML}
+
+    <div class="sub-hdr">Contactos · ${(c.contacts||[]).length}</div>
+    ${contactsHTML}
+    <div id="ct-detail-wrap"></div>
+  `;
+
+  document.getElementById('co-overlay').classList.add('open');
+}
+
+function closeEmpresa(){
+  document.getElementById('co-overlay').classList.remove('open');
+  document.getElementById('co-overlay-inner').innerHTML='';
+  openCoId=null; openCtId=null;
+}
+
+document.getElementById('co-overlay').addEventListener('click',function(e){
+  if(e.target===this) closeEmpresa();
+});
+
+// ============================================================
+// CONTACTO DETAIL
+// ============================================================
+function openContacto(cid){
+  const co=state.companies.find(x=>x.id===openCoId); if(!co) return;
+  const ct=co.contacts.find(x=>x.id===cid); if(!ct) return;
+  openCtId=cid;
+
+  const logHTML=(ct.log||[]).map(l=>{
+    const p=l.split(' · ');
+    return `<div class="log-item"><span class="log-date">${p[0]}</span><span>${p.slice(1).join(' · ')}</span></div>`;
+  }).join('');
+
+  const wrap=document.getElementById('ct-detail-wrap'); if(!wrap) return;
+  wrap.innerHTML=`<div class="contact-detail open">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="c-av${ct.friend?' friend':''}" style="width:36px;height:36px;font-size:12px">${initials(ct.nombre)}</div>
+        <div>
+          <div class="c-name">${ct.nombre}${ct.friend?`<span class="friend-badge">contacto clave</span>`:''}</div>
+          <div class="c-role">${ct.rol} · ${co.name}</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="document.getElementById('ct-detail-wrap').innerHTML=''" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+    ${ct.mail?`<div class="detail-row"><i class="ti ti-mail"></i><a href="mailto:${ct.mail}">${ct.mail}</a></div>`:''}
+    ${ct.tel?`<div class="detail-row"><i class="ti ti-phone"></i><span>${ct.tel}</span></div>`:''}
+    <div class="detail-row"><i class="ti ti-calendar"></i><span>Último contacto: ${fmtDate(ct.ultimo)}</span></div>
+    <div class="sub-hdr" style="margin-top:1rem">Historial de interacciones</div>
+    ${logHTML||`<div style="font-size:12px;color:var(--text3);font-family:var(--mono)">— Sin registros aún.</div>`}
+  </div>`;
+}
+
+// ============================================================
+// SENTIMENT
+// ============================================================
+function setSentiment(id,val){
+  const co=state.companies.find(x=>x.id===id);
+  if(co){ co.sentiment=val; saveState(); }
+  openEmpresa(id);
+}
+
+// ============================================================
+// CONFIG
+// ============================================================
+function updateFreqLabel(cls){
+  const v=document.getElementById('freq-'+cls).value;
+  document.getElementById('freq-'+cls+'-val').textContent=v+'d';
+}
+function updateWeights(){
+  const ids=['pipeline','freq','sentiment','conc'];
+  const vals=ids.map(id=>parseInt(document.getElementById('w-'+id).value)||0);
+  const total=vals.reduce((s,v)=>s+v,0);
+  ids.forEach((id,i)=>{document.getElementById('wv-'+id).textContent=vals[i]+'%';});
+  const tEl=document.getElementById('weight-total');
+  tEl.textContent='Total: '+total+'%'+(total===100?' ✓':' ✗ — ajustá para llegar a 100');
+  tEl.style.color=total===100?'var(--green)':'var(--red)';
+}
+function saveConfig(){
+  state.config.freqA=parseInt(document.getElementById('freq-a').value);
+  state.config.freqB=parseInt(document.getElementById('freq-b').value);
+  state.config.freqC=parseInt(document.getElementById('freq-c').value);
+  state.config.wPipeline=parseInt(document.getElementById('w-pipeline').value);
+  state.config.wFreq=parseInt(document.getElementById('w-freq').value);
+  state.config.wSentiment=parseInt(document.getElementById('w-sentiment').value);
+  state.config.wConc=parseInt(document.getElementById('w-conc').value);
+  state.config.fiscalMonth=parseInt(document.getElementById('fiscal-month').value);
+  saveState();
+  const btn=document.querySelector('.save-btn');
+  if(btn){
+    btn.innerHTML='<i class="ti ti-check" style="font-size:16px"></i> Guardado';
+    btn.style.background='var(--green)';
+    setTimeout(()=>{
+      btn.innerHTML='<i class="ti ti-device-floppy" style="font-size:16px"></i> Guardar configuración';
+      btn.style.background='var(--accent)';
+    },1800);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderDashboard();
+</script>
+</body>
+</html>
